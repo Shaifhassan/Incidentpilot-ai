@@ -2,6 +2,8 @@
 
 This guide is for IncidentPilot's current configuration: frontend **http://localhost:3000**, FastAPI **http://localhost:8080**, and an external Better Auth process listening on host port **3001**. Its public address is still **http://localhost:3000**, because the frontend proxy forwards `/api/auth/*` to it.
 
+> **Update:** the root `compose.yaml` now runs the Better Auth service from `auth/`. Put the variables below in the root `.env` (service `auth`) and run `docker compose up -d`; the prerequisite and "external" wording below predates this.
+
 **Prerequisite:** the repository currently contains a Better Auth browser client and auth proxy, not a running Better Auth server. Creating OAuth credentials or adding environment variables alone will not start that server. It must have a database, mounted Better Auth handler and JWT plugin. See [deployment](DEPLOYMENT.md).
 
 ## 1. Know which environment file owns each setting

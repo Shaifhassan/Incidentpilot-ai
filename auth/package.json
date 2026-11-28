@@ -1,0 +1,14 @@
+{
+  "name": "incidentpilot-auth",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Better Auth service for IncidentPilot (Google/GitHub sign-in, JWT plugin for FastAPI).",
+  "scripts": { "start": "node server.mjs" },
+  "dependencies": {
+    "@hono/node-server": "1.14.4",
+    "better-auth": "1.4.3",
+    "hono": "4.7.11",
+    "pg": "8.16.3"
+  }
+}

@@ -1,0 +1,120 @@
+name: incidentpilot-stack
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: incidentpilot
+      POSTGRES_PASSWORD: "${DB_PASSWORD:-incidentpilot}"
+      POSTGRES_DB: incidentpilot
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U incidentpilot -d incidentpilot"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  api:
+    image: incidentpilot-api:latest
+    build:
+      context: ./backend
+      args:
+        PRELOAD_MODELS: "${BUILD_PRELOAD_MODELS:-0}"
+    env_file:
+      - path: ./backend/.env
+        required: false
+    environment:
+      APP_HOST: 0.0.0.0
+      APP_PORT: "8000"
+      PORT: "8000"
+      RUN_MIGRATIONS: "${RUN_MIGRATIONS:-true}"
+      CORS_ALLOWED_ORIGINS: "${FRONTEND_ORIGIN:-http://localhost:3000}"
+      AUTH_ISSUER: "${AUTH_PUBLIC_ORIGIN:-http://localhost:3000}"
+      AUTH_AUDIENCE: "${AUTH_PUBLIC_ORIGIN:-http://localhost:3000}"
+      # Docker service address for public key retrieval; issuer remains browser-visible.
+      AUTH_JWKS_URL: "${AUTH_JWKS_URL:-http://web/api/auth/jwks}"
+      LANCEDB_PATH: /data/lancedb
+      ATTACHMENT_STORAGE_PATH: /data/attachments
+      HF_HOME: /data/model-cache
+      # Bundled PostgreSQL (service `db`). Override DATABASE_URL in .env to use an external database.
+      DATABASE_URL: "${DATABASE_URL:-postgresql://incidentpilot:${DB_PASSWORD:-incidentpilot}@db:5432/incidentpilot}"
+      DATABASE_SSL_MODE: "${DATABASE_SSL_MODE:-disable}"
+      # Explicit: backend/.env has an inline comment after an empty value that env_file passes through verbatim.
+      DATABASE_DISABLE_PREPARED_STATEMENTS: "${DATABASE_DISABLE_PREPARED_STATEMENTS:-false}"
+    ports:
+      - "${API_PORT:-8080}:8000"
+    volumes:
+      - api-data:/data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready', timeout=4)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    stop_grace_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 3g
+
+  auth:
+    image: incidentpilot-auth:local
+    build:
+      context: ./auth
+    environment:
+      PORT: "3001"
+      BETTER_AUTH_URL: "${AUTH_PUBLIC_ORIGIN:-http://localhost:3000}"
+      # Dev default; set a stable random value (32+ chars) in .env for anything shared.
+      BETTER_AUTH_SECRET: "${BETTER_AUTH_SECRET:-dev-only-change-me-dev-only-change-me}"
+      AUTH_DATABASE_URL: "postgresql://incidentpilot:${DB_PASSWORD:-incidentpilot}@db:5432/incidentpilot"
+      GOOGLE_CLIENT_ID: "${GOOGLE_CLIENT_ID:-}"
+      GOOGLE_CLIENT_SECRET: "${GOOGLE_CLIENT_SECRET:-}"
+      GITHUB_CLIENT_ID: "${GITHUB_CLIENT_ID:-}"
+      GITHUB_CLIENT_SECRET: "${GITHUB_CLIENT_SECRET:-}"
+      AUTH_ENABLE_EMAIL_PASSWORD: "${AUTH_ENABLE_EMAIL_PASSWORD:-false}"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+
+  web:
+    image: incidentpilot-web:local
+    build:
+      context: ./frontend
+      args:
+        VITE_API_BASE_URL: "${VITE_API_BASE_URL:-http://localhost:8080}"
+        VITE_BETTER_AUTH_URL: "${AUTH_PUBLIC_ORIGIN:-http://localhost:3000}"
+    environment:
+      AUTH_UPSTREAM: "${AUTH_UPSTREAM:-http://auth:3001}"
+    ports:
+      - "${FRONTEND_PORT:-3000}:80"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      api:
+        condition: service_healthy
+      auth:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/healthz"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  api-data:
+  postgres-data:

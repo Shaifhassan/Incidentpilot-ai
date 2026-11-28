@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.env
+.env.local
+.data/
+/data/
+*.db
+evaluations/results/*.json
+!evaluations/results/.gitkeep

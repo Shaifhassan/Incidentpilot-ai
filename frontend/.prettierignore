@@ -1,0 +1,8 @@
+# Test and build output
+node_modules
+dist
+src/api/schema.d.ts
+public/mockServiceWorker.js
+test-results
+playwright-report
+pnpm-lock.yaml

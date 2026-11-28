@@ -1,0 +1,28 @@
+# Adds a local PostgreSQL 17 and points the API at it.
+#   docker compose -f compose.yaml -f compose.local-db.yaml up --build
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: incidentpilot
+      POSTGRES_PASSWORD: "${LOCAL_DB_PASSWORD:-incidentpilot}"
+      POSTGRES_DB: incidentpilot
+    volumes:
+      - incidentpilot-pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U incidentpilot -d incidentpilot"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  api:
+    environment:
+      DATABASE_URL: "postgresql://incidentpilot:${LOCAL_DB_PASSWORD:-incidentpilot}@db:5432/incidentpilot"
+      DATABASE_SSL_MODE: disable
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  incidentpilot-pg:

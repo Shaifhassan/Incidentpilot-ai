@@ -1,0 +1,30 @@
+[Thu Nov 27 09:02:11 2026] java invoked oom-killer: gfp_mask=0xcc0(GFP_KERNEL), order=0, oom_score_adj=0
+[Thu Nov 27 09:02:11 2026] memory: usage 524288kB, limit 524288kB, failcnt 1200
+[Thu Nov 27 09:02:11 2026] Memory cgroup out of memory: Killed process 4100 (java) total-vm:3512340kB, anon-rss:519876kB, file-rss:2100kB, shmem-rss:0kB, UID:1000 pgtables:1400kB oom_score_adj:0
+[Thu Nov 27 09:05:11 2026] java invoked oom-killer: gfp_mask=0xcc0(GFP_KERNEL), order=0, oom_score_adj=0
+[Thu Nov 27 09:05:11 2026] memory: usage 524288kB, limit 524288kB, failcnt 1237
+[Thu Nov 27 09:05:11 2026] Memory cgroup out of memory: Killed process 4101 (java) total-vm:3512340kB, anon-rss:519876kB, file-rss:2100kB, shmem-rss:0kB, UID:1000 pgtables:1400kB oom_score_adj:0
+[Thu Nov 27 09:08:11 2026] java invoked oom-killer: gfp_mask=0xcc0(GFP_KERNEL), order=0, oom_score_adj=0
+[Thu Nov 27 09:08:11 2026] memory: usage 524288kB, limit 524288kB, failcnt 1274
+[Thu Nov 27 09:08:11 2026] Memory cgroup out of memory: Killed process 4102 (java) total-vm:3512340kB, anon-rss:519876kB, file-rss:2100kB, shmem-rss:0kB, UID:1000 pgtables:1400kB oom_score_adj:0
+[Thu Nov 27 09:11:11 2026] java invoked oom-killer: gfp_mask=0xcc0(GFP_KERNEL), order=0, oom_score_adj=0
+[Thu Nov 27 09:11:11 2026] memory: usage 524288kB, limit 524288kB, failcnt 1311
+[Thu Nov 27 09:11:11 2026] Memory cgroup out of memory: Killed process 4103 (java) total-vm:3512340kB, anon-rss:519876kB, file-rss:2100kB, shmem-rss:0kB, UID:1000 pgtables:1400kB oom_score_adj:0
+[Thu Nov 27 09:14:11 2026] java invoked oom-killer: gfp_mask=0xcc0(GFP_KERNEL), order=0, oom_score_adj=0
+[Thu Nov 27 09:14:11 2026] memory: usage 524288kB, limit 524288kB, failcnt 1348
+[Thu Nov 27 09:14:11 2026] Memory cgroup out of memory: Killed process 4104 (java) total-vm:3512340kB, anon-rss:519876kB, file-rss:2100kB, shmem-rss:0kB, UID:1000 pgtables:1400kB oom_score_adj:0
+[Thu Nov 27 09:17:11 2026] java invoked oom-killer: gfp_mask=0xcc0(GFP_KERNEL), order=0, oom_score_adj=0
+[Thu Nov 27 09:17:11 2026] memory: usage 524288kB, limit 524288kB, failcnt 1385
+[Thu Nov 27 09:17:11 2026] Memory cgroup out of memory: Killed process 4105 (java) total-vm:3512340kB, anon-rss:519876kB, file-rss:2100kB, shmem-rss:0kB, UID:1000 pgtables:1400kB oom_score_adj:0
+[Thu Nov 27 09:20:11 2026] java invoked oom-killer: gfp_mask=0xcc0(GFP_KERNEL), order=0, oom_score_adj=0
+[Thu Nov 27 09:20:11 2026] memory: usage 524288kB, limit 524288kB, failcnt 1422
+[Thu Nov 27 09:20:11 2026] Memory cgroup out of memory: Killed process 4106 (java) total-vm:3512340kB, anon-rss:519876kB, file-rss:2100kB, shmem-rss:0kB, UID:1000 pgtables:1400kB oom_score_adj:0
+[Thu Nov 27 09:23:11 2026] java invoked oom-killer: gfp_mask=0xcc0(GFP_KERNEL), order=0, oom_score_adj=0
+[Thu Nov 27 09:23:11 2026] memory: usage 524288kB, limit 524288kB, failcnt 1459
+[Thu Nov 27 09:23:11 2026] Memory cgroup out of memory: Killed process 4107 (java) total-vm:3512340kB, anon-rss:519876kB, file-rss:2100kB, shmem-rss:0kB, UID:1000 pgtables:1400kB oom_score_adj:0
+[Thu Nov 27 09:26:11 2026] java invoked oom-killer: gfp_mask=0xcc0(GFP_KERNEL), order=0, oom_score_adj=0
+[Thu Nov 27 09:26:11 2026] memory: usage 524288kB, limit 524288kB, failcnt 1496
+[Thu Nov 27 09:26:11 2026] Memory cgroup out of memory: Killed process 4108 (java) total-vm:3512340kB, anon-rss:519876kB, file-rss:2100kB, shmem-rss:0kB, UID:1000 pgtables:1400kB oom_score_adj:0
+[Thu Nov 27 09:29:11 2026] java invoked oom-killer: gfp_mask=0xcc0(GFP_KERNEL), order=0, oom_score_adj=0
+[Thu Nov 27 09:29:11 2026] memory: usage 524288kB, limit 524288kB, failcnt 1533
+[Thu Nov 27 09:29:11 2026] Memory cgroup out of memory: Killed process 4109 (java) total-vm:3512340kB, anon-rss:519876kB, file-rss:2100kB, shmem-rss:0kB, UID:1000 pgtables:1400kB oom_score_adj:0

@@ -1,0 +1,14 @@
+# Repo-wide. Backend-specific rules live in backend/.gitignore.
+.env
+.env.local
+.env.*.local
+.DS_Store
+
+# Frontend (Node / Vite)
+node_modules/
+dist/
+coverage/
+.vite/
+playwright-report/
+test-results/
+*.tsbuildinfo

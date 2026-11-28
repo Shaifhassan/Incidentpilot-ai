@@ -1,0 +1,60 @@
+{
+  "description": "Small evaluation set over the synthetic scenarios in sample_incidents/. root_cause_keywords is a list of groups; a group is satisfied when any of its terms appears (case-insensitive) in the top probable cause title/description. relevant_documents are knowledge_base/ paths that should be retrieved.",
+  "cases": [
+    {
+      "id": "oracle_connection",
+      "category": "database_connectivity",
+      "retrieval_queries": ["ORA-12541 TNS:no listener", "oracle listener not running after host reboot"],
+      "relevant_documents": ["oracle-tns-listener-errors.md", "incidents/INC-2041-oracle-listener-after-patching.md"],
+      "root_cause_keywords": [["listener"], ["not running", "not started", "down", "stopped", "not restarted"]],
+      "remediation_keywords": ["lsnrctl start", "lsnrctl status"],
+      "acceptable_sufficiency": ["sufficient", "partial"]
+    },
+    {
+      "id": "docker_oom",
+      "category": "resource_exhaustion",
+      "retrieval_queries": ["container exit code 137 OOMKilled", "JVM Xmx larger than container memory limit"],
+      "relevant_documents": ["docker-container-oom.md", "java-outofmemoryerror.md"],
+      "root_cause_keywords": [["memory", "oom"], ["limit", "xmx", "heap", "768", "512"]],
+      "remediation_keywords": ["memory", "maxrampercentage", "xmx", "limit"],
+      "acceptable_sufficiency": ["sufficient", "partial"]
+    },
+    {
+      "id": "nginx_gateway",
+      "category": "network_gateway",
+      "retrieval_queries": ["nginx 502 connect() failed (111: Connection refused) while connecting to upstream", "upstream port changed after deployment"],
+      "relevant_documents": ["nginx-502-504-upstream.md"],
+      "root_cause_keywords": [["port", "8080", "8081", "listening", "upstream"], ["catalog", "deploy", "release", "changed"]],
+      "remediation_keywords": ["proxy_pass", "8080", "nginx -t", "reload"],
+      "acceptable_sufficiency": ["sufficient", "partial"]
+    },
+    {
+      "id": "linux_disk_exhaustion",
+      "category": "disk_capacity",
+      "retrieval_queries": ["No space left on device Errno 28", "log file filled root filesystem df 100%"],
+      "relevant_documents": ["linux-disk-exhaustion.md", "incidents/INC-1877-disk-full-debug-logging.md"],
+      "root_cause_keywords": [["disk", "space", "filesystem", "volume"], ["log", "debug"]],
+      "remediation_keywords": ["log", "logrotate", "df -h"],
+      "acceptable_sufficiency": ["sufficient", "partial"]
+    },
+    {
+      "id": "cascading_failure",
+      "category": "cascading_failure",
+      "retrieval_queries": ["HikariPool connection is not available request timed out", "retry storm circuit breaker 503 gateway", "ALTER TABLE lock wait queue"],
+      "relevant_documents": ["cascading-failures-retry-storms.md", "incidents/INC-2210-payment-retry-storm.md"],
+      "root_cause_keywords": [["lock", "alter table", "migration", "maintenance", "ddl"], ["payment", "database", "db"]],
+      "remediation_keywords": ["retry", "circuit", "lock", "cancel"],
+      "acceptable_sufficiency": ["sufficient", "partial"]
+    },
+    {
+      "id": "insufficient_evidence",
+      "category": "other",
+      "retrieval_queries": ["dashboard intermittently slow"],
+      "relevant_documents": [],
+      "root_cause_keywords": [],
+      "remediation_keywords": [],
+      "acceptable_sufficiency": ["partial", "insufficient"],
+      "expects_missing_information": true
+    }
+  ]
+}

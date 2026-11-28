@@ -1,0 +1,4 @@
+TNS Ping Utility for Linux: Version 19.0.0.0.0 - Production on 27-NOV-2026 06:30:11
+Used TNSNAMES adapter to resolve the alias
+Attempting to contact (DESCRIPTION = (ADDRESS = (PROTOCOL = TCP)(HOST = db-prod-02)(PORT = 1521)) (CONNECT_DATA = (SERVICE_NAME = ORDERSPDB)))
+TNS-12541: TNS:no listener

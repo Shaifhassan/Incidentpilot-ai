@@ -1,0 +1,8 @@
+{
+  "Name": "/report-worker",
+  "RestartCount": 14,
+  "State": {"Status": "restarting", "OOMKilled": true, "ExitCode": 137, "FinishedAt": "2026-11-27T09:42:17Z"},
+  "HostConfig": {"Memory": 536870912, "MemorySwap": 536870912, "RestartPolicy": {"Name": "always"}},
+  "Config": {"Image": "registry.example.com/report-worker:2.8.0",
+             "Env": ["JAVA_OPTS=-Xms256m -Xmx768m", "REPORT_BATCH_SIZE=5000", "DB_PASSWORD=Sup3rS3cret!"]}
+}

@@ -1,0 +1,29 @@
+# External PostgreSQL (NeonDB / Supabase / Railway / self-hosted): set DATABASE_URL in .env.
+#   docker compose up --build
+# Local PostgreSQL instead:  docker compose -f compose.yaml -f compose.local-db.yaml up --build
+name: incidentpilot
+
+services:
+  api:
+    build:
+      context: .
+      args:
+        PRELOAD_MODELS: "${PRELOAD_MODELS:-0}"
+    image: incidentpilot-api:latest
+    env_file: .env
+    environment:
+      RUN_MIGRATIONS: "${RUN_MIGRATIONS:-true}"
+      APP_PORT: "8000"          # container port is fixed; choose the host port with HOST_PORT
+    ports:
+      - "${HOST_PORT:-8000}:8000"
+    volumes:
+      - incidentpilot-data:/data
+    restart: unless-stopped
+    stop_grace_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 3g
+
+volumes:
+  incidentpilot-data:

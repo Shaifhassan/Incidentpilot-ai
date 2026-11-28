@@ -1,0 +1,13 @@
+$ df -h /
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p1   50G   50G     0 100% /
+$ df -i /
+Filesystem      Inodes  IUsed   IFree IUse% Mounted on
+/dev/nvme0n1p1 3276800 412331 2864469   13% /
+$ sudo du -xh --max-depth=1 /var | sort -h | tail -4
+1.2G    /var/cache
+2.1G    /var/lib
+38G     /var/log
+42G     /var
+$ ls -lh /var/log/invoice-generator/
+-rw-r--r-- 1 app app  37G Nov 27 03:39 debug.log

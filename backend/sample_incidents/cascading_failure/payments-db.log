@@ -1,0 +1,5 @@
+2026-11-27 18:00:03.511 UTC [8812] LOG:  statement: ALTER TABLE payments ADD COLUMN risk_score numeric DEFAULT 0;
+2026-11-27 18:00:33.902 UTC [9120] LOG:  process 9120 still waiting for RowExclusiveLock on relation 16421 of database 16384 after 30000.112 ms
+2026-11-27 18:00:33.902 UTC [9120] DETAIL:  Process holding the lock: 8812. Wait queue: 9120, 9121, 9122, 9125, 9131.
+2026-11-27 18:01:12.044 UTC [9188] LOG:  process 9188 still waiting for RowExclusiveLock on relation 16421 of database 16384 after 30001.734 ms
+2026-11-27 18:07:41.300 UTC [8812] LOG:  duration: 457789.201 ms  statement: ALTER TABLE payments ADD COLUMN risk_score numeric DEFAULT 0;

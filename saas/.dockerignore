@@ -1,0 +1,8 @@
+node_modules
+dist
+.taste-skill
+.env
+.env.*
+.git
+*.log
+preview.png

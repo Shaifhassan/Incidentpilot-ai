@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="soft" data-buttons="solid" data-motion>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>IncidentPilot AI: incident response for on-call teams</title>
+  <meta name="description" content="Six specialist agents read your logs, trace the likely cause and draft an evidence-backed recovery plan. Every command waits for your team.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="IncidentPilot AI: incident response for on-call teams">
+  <meta property="og:description" content="Six specialist agents read your logs, trace the likely cause and draft an evidence-backed recovery plan. Every command waits for your team.">
+  <meta property="og:image" content="/share.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/logo-mark.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#f7f9f6">
+  <meta name="site-kind" content="software">
+  <meta name="page-type" content="software">
+  <!-- <link rel="canonical" href="https://incidentpilot.example/"> -->
+
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <link rel="stylesheet" href="/assets/system.css">
+  <link rel="stylesheet" href="/assets/ui/base.css">
+  <link rel="stylesheet" href="/assets/ui/cards.css">
+  <link rel="stylesheet" href="/assets/motion/motion.css">
+  <link rel="stylesheet" href="/assets/layout/layout.css">
+  <link rel="stylesheet" href="/src/style.css">
+  <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+  <script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+  <link rel="modulepreload" href="/assets/moments/moments.js">
+  <link rel="modulepreload" href="/assets/moments/lib.js">
+  <link rel="modulepreload" href="/assets/moments/counter-rolls/moment.js">
+  <style>
+    :root {
+      --p-bg: #f7f9f6; --p-surface: #eef2ed; --p-ink: #1d2621; --p-muted: #47514b;
+      --p-accent: #26785b; --p-accent-ink: #f7f9f6; --p-action: #26785b; --p-action-ink: #f7f9f6;
+      --p-inv-bg: #1d2621; --p-inv-surface: #2a322d; --p-inv-ink: #f7f9f6; --p-inv-muted: #9ca29d;
+      --p-inv-accent: #f7f9f6; --p-inv-accent-ink: #1d2621; --p-inv-action: #f7f9f6; --p-inv-action-ink: #1d2621;
+      --font-display: "Geist", system-ui, sans-serif;
+      --font-text: "Geist", system-ui, sans-serif;
+      --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+      --display-weight: 500;
+      --display-tracking: -0.035em;
+      --display-tracking-xl: -0.045em;
+    }
+  </style>
+</head>
+<body>
+<!-- type: software
+     deal: hero centred, nav-centre, close-word, footer-dark, space, buttons solid, client logo, no CSS ground
+     nav-cards was re-dealt to nav-centre: one product, not a range; the dealt arc mark is replaced by the client's own Activity mark
+     moments: counter-rolls, #evidence
+     The console URL is data-console-link, set from VITE_CONSOLE_URL in src/main.ts. -->
+
+<header class="nav nav--centre">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="nav__logo" href="#top"><img src="/logo-mark.svg" width="28" height="28" alt=""><span>IncidentPilot <small>AI</small></span></a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item"><a class="nav__link" href="#console">Workspace</a></div>
+      <div class="nav__item"><a class="nav__link" href="#capabilities">Agents</a></div>
+      <div class="nav__item"><a class="nav__link" href="#evidence">Evidence</a></div>
+      <div class="nav__item"><a class="nav__link" href="#control">Approval</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--primary" href="http://localhost:3000/app" data-console-link>Open console</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero hero--centred" data-enter aria-labelledby="hero-h">
+    <div class="wrap">
+      <div class="hero-text">
+        <div class="hero__c">
+          <p class="ip-kicker"><span class="ip-kicker__dot" aria-hidden="true"></span>Six agents, one evidence trail</p>
+          <h1 id="hero-h">Incident response for on-call teams</h1>
+          <p class="hero__lead">Describe the outage or attach the logs. Six specialist agents trace the likely cause, cite the evidence and draft a recovery plan your team approves.</p>
+          <div class="btn-row">
+            <a class="btn btn--primary" href="http://localhost:3000/app" data-console-link>Open console<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+            <a class="btn btn--secondary" href="#console">See how it works</a>
+          </div>
+          <p class="hero__micro">Google and GitHub sign-in. Bring your own OpenRouter key.</p>
+        </div>
+
+        <div class="hero__window" role="img" aria-label="An IncidentPilot investigation showing a submitted incident, the agent timeline, and a draft report ready with four sources">
+          <div class="ly-piece ip-preview ui" aria-hidden="true">
+            <div class="ip-windowbar">
+              <span class="ip-dots"><i></i><i></i><i></i></span>
+              <span class="ip-windowbar__crumb"><b>INC-2041</b> <i>/</i> Checkout API 502</span>
+              <span class="ip-windowbar__state"><span class="ip-live-dot"></span>Investigating</span>
+            </div>
+            <div class="ip-preview__body">
+              <div class="ip-preview__thread" data-ly-steps="760">
+                <div class="ip-incident-head">
+                  <div>
+                    <p class="ip-micro">Production · started 10:42</p>
+                    <p class="ip-incident-title">Checkout API returns 502 after the 14:20 deploy</p>
+                  </div>
+                  <div class="ip-head-meta">
+                    <span class="ip-report-state">Report ready</span>
+                    <span class="ip-sev">SEV-2</span>
+                  </div>
+                </div>
+                <div class="ip-attachment-row">
+                  <span class="ip-file"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h5l3 3v8H4z"/><path d="M9 2.5v3h3"/></svg><b>gateway.log</b> 2.4 MB</span>
+                  <span class="ip-attachment-meta">nginx · 1,284 lines</span>
+                </div>
+                <div class="ip-msg">
+                  <p>Checkout started returning 502s right after the deploy. The error rate is 38% and climbing. Logs attached.</p>
+                  <span>You · 10:43</span>
+                </div>
+              </div>
+              <aside class="ip-preview__rail">
+                <p class="ip-rail-label">Agent activity</p>
+                <ol class="ip-agents">
+                  <li class="is-done"><span class="ip-agent-dot"></span><span>Incident Analyzer</span><small>done</small></li>
+                  <li class="is-done"><span class="ip-agent-dot"></span><span>Research Planner</span><small>done</small></li>
+                  <li class="is-done"><span class="ip-agent-dot"></span><span>Root Cause Investigator</span><small>done</small></li>
+                  <li class="is-running"><span class="ip-agent-dot"></span><span>Remediation Agent</span><small>working</small></li>
+                  <li class="is-pending"><span class="ip-agent-dot"></span><span>Evaluation Agent</span><small>queued</small></li>
+                  <li class="is-pending"><span class="ip-agent-dot"></span><span>Report Builder</span><small>queued</small></li>
+                </ol>
+                <div class="ip-rail-sources">
+                  <p class="ip-rail-label">Evidence</p>
+                  <div><span>gateway.log</span><b>1</b></div>
+                  <div><span>Runbook</span><b>2</b></div>
+                  <div><span>nginx docs</span><b>1</b></div>
+                </div>
+              </aside>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section ip-console-section" id="console" aria-labelledby="console-h">
+    <div class="wrap">
+      <div class="section-head section-head--split">
+        <div>
+          <h2 id="console-h">The incident workspace</h2>
+          <p>The conversation, the agent timeline, the evidence and the report stay in one window. Hover any source to see what it supports.</p>
+        </div>
+        <a class="link" href="#capabilities">See the six agents<span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="ip-app ui fill" role="img" aria-label="The IncidentPilot workspace with investigation history on the left, an open incident report in the middle and agent activity with evidence sources on the right">
+        <div class="ip-app__side" aria-hidden="true">
+          <div class="ip-app__brand"><img class="ip-app__mark" src="/logo-mark.svg" width="22" height="22" alt=""><span>IncidentPilot</span></div>
+          <span class="ip-new">+ New investigation</span>
+          <div class="ip-side-label">Today</div>
+          <div class="ip-history is-on"><span>Checkout API 502 after deploy</span><small>10:43</small></div>
+          <div class="ip-history"><span>RabbitMQ consumer lag</span><small>09:18</small></div>
+          <div class="ip-side-label">Yesterday</div>
+          <div class="ip-history"><span>Docker OOM on ingest</span><small>18:04</small></div>
+          <div class="ip-history"><span>Nginx 504 at the edge</span><small>15:31</small></div>
+          <div class="ip-history"><span>Postgres failover</span><small>11:07</small></div>
+          <div class="ip-app__sidefoot"><span>Knowledge base</span><span>Settings</span></div>
+        </div>
+        <div class="ip-app__main" aria-hidden="true">
+          <div class="ip-app__header">
+            <div>
+              <p class="ip-micro">Today, 10:43 · incident 2041</p>
+              <p class="ip-app__title">Checkout API 502 after deploy</p>
+            </div>
+            <span class="ip-report-state">Report ready</span>
+          </div>
+          <div class="ip-app__scroll">
+            <div class="ip-app__user"><p>Checkout started returning 502s right after the 14:20 deploy. Error rate 38%. Attached gateway.log.</p><span>You · 10:43</span></div>
+            <div class="ip-report">
+              <div class="ip-report__head">
+                <div><p class="ip-micro">Incident report · generated 10:47</p><h3>Upstream connection pool exhausted after deploy 1f8c2a</h3></div>
+                <span class="ip-report__sev">SEV-2</span>
+              </div>
+              <p><b>Summary.</b> Checkout began returning 502s within 40 seconds of deploy <span class="ip-code">1f8c2a</span>. The release changed keep-alive settings on the upstream client, and the pool hit its 200-connection ceiling under normal traffic.</p>
+              <div class="ip-report__columns">
+                <div>
+                  <p class="ip-label">Probable root cause</p>
+                  <p>Keep-alive connections are not released after a request completes. The pool saturates, new requests fail at the proxy, and nginx returns 502.</p>
+                  <p class="ip-label">Evidence</p>
+                  <ul class="ip-evidence-list">
+                    <li><span class="ip-cite">1</span><span><b>gateway.log</b> line 842: upstream connect error, no live connections</span></li>
+                    <li><span class="ip-cite">2</span><span><b>deploy diff</b> 1f8c2a changes keep-alive from 60s to 0</span></li>
+                    <li><span class="ip-cite">3</span><span><b>nginx runbook</b> describes 502 symptom after pool exhaustion</span></li>
+                  </ul>
+                </div>
+                <div>
+                  <p class="ip-label">Remediation plan</p>
+                  <ol class="ip-steps">
+                    <li><span>1</span><span><b>Set keep-alive back to 60s</b><small>Suggested command · reviewed by you</small></span></li>
+                    <li><span>2</span><span><b>Roll one checkout pod</b><small>Watch pool saturation drop</small></span></li>
+                    <li><span>3</span><span><b>Confirm 5xx under 0.5%</b><small>Verify with the same query</small></span></li>
+                  </ol>
+                </div>
+              </div>
+            </div>
+            <div class="ip-report__actions"><span class="ip-send">Send to webhook</span><span class="ip-quiet-action">Copy report</span><span class="ip-quiet-action">Follow up</span></div>
+          </div>
+        </div>
+        <div class="ip-app__rail" aria-hidden="true">
+          <p class="ip-rail-label">Agent activity</p>
+          <ol class="ip-agents ip-agents--app">
+            <li class="is-done"><span class="ip-agent-dot"></span><span>Incident Analyzer</span><small>Analyzed 1,284 log lines</small></li>
+            <li class="is-done"><span class="ip-agent-dot"></span><span>Research Planner</span><small>Planned 3 research passes</small></li>
+            <li class="is-done"><span class="ip-agent-dot"></span><span>Root Cause Investigator</span><small>Confirmed pool exhaustion</small></li>
+            <li class="is-done"><span class="ip-agent-dot"></span><span>Remediation Agent</span><small>Drafted 3 recovery steps</small></li>
+            <li class="is-done"><span class="ip-agent-dot"></span><span>Evaluation Agent</span><small>Checked 4 limitations</small></li>
+            <li class="is-done"><span class="ip-agent-dot"></span><span>Report Builder</span><small>Report complete</small></li>
+          </ol>
+          <div class="ip-app__sources">
+            <div class="ip-sources__head"><p class="ip-rail-label">Sources</p><span>4</span></div>
+            <div class="ip-source-card"><span class="ip-source-type">LOG</span><div><b>gateway.log</b><small>line 842 · nginx</small></div></div>
+            <div class="ip-source-card"><span class="ip-source-type">KB</span><div><b>Checkout runbook</b><small>recovery step 4</small></div></div>
+            <div class="ip-source-card"><span class="ip-source-type">WEB</span><div><b>nginx upstream docs</b><small>connect error</small></div></div>
+            <div class="ip-source-card"><span class="ip-source-type">DIFF</span><div><b>1f8c2a</b><small>keep-alive change</small></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="capabilities" aria-labelledby="capabilities-h">
+    <div class="wrap">
+      <div class="section-head section-head--split">
+        <div>
+          <h2 id="capabilities-h">How the agent team investigates an incident</h2>
+          <p>The reading, the working and the sources stay attached to the report.</p>
+        </div>
+        <a class="link" href="#control">See the approval controls<span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="grid ip-capabilities">
+        <article class="card card--row card--open span-4">
+          <h3>Reads incident logs and attachments</h3>
+          <p>Attach logs, JSON, CSV or PDF files. The Incident Analyzer normalises timestamps and finds the failed request.</p>
+          <div class="panel ui ip-panel ip-panel--log" role="img" aria-label="A gateway log with the failed checkout requests and the line naming upstream connection errors">
+            <div class="ip-log" aria-hidden="true">
+              <div class="ip-log__bar"><span class="ip-dots"><i></i><i></i><i></i></span><span>gateway.log</span><b>842</b></div>
+              <div class="ip-log__body">
+                <p><span>836</span><span>10:44:02</span><code>GET /checkout 200 42ms</code></p>
+                <p><span>837</span><span>10:44:02</span><code>GET /checkout 200 39ms</code></p>
+                <p class="is-bad"><span>838</span><span>10:44:03</span><code>POST /checkout 502 30s</code></p>
+                <p class="is-bad"><span>839</span><span>10:44:03</span><code>POST /checkout 502 30s</code></p>
+                <p class="is-focus"><span>842</span><span>10:44:04</span><code>upstream connect error: no live connections</code></p>
+                <p><span>843</span><span>10:44:04</span><code>GET /health 200 1ms</code></p>
+                <p><span>844</span><span>10:44:05</span><code>GET /cart 200 28ms</code></p>
+                <p><span>845</span><span>10:44:05</span><code>POST /checkout 502 30s</code></p>
+                <p><span>846</span><span>10:44:06</span><code>upstream: pool 200/200 active</code></p>
+                <p><span>847</span><span>10:44:06</span><code>GET /checkout 200 41ms</code></p>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="card card--row card--open span-4">
+          <h3>Shows each incident agent at work</h3>
+          <p>Every agent posts status and a public summary. You see the work and its evidence, never private reasoning.</p>
+          <div class="panel ui ip-panel ip-panel--agents" role="img" aria-label="Six agents finishing analysis, planning, root cause investigation, remediation, evaluation and report building">
+            <div class="ip-agent-card" aria-hidden="true">
+              <div class="ip-agent-card__head"><span>Live investigation</span><span class="ip-live">6 / 6</span></div>
+              <ol class="ip-timeline">
+                <li class="is-done"><span class="ip-timeline__dot"></span><div><b>Incident Analyzer</b><small>1,284 log lines · 8s</small></div></li>
+                <li class="is-done"><span class="ip-timeline__dot"></span><div><b>Research Planner</b><small>3 queries planned · 5s</small></div></li>
+                <li class="is-done"><span class="ip-timeline__dot"></span><div><b>Root Cause Investigator</b><small>Pool exhaustion · 22s</small></div></li>
+                <li class="is-done"><span class="ip-timeline__dot"></span><div><b>Remediation Agent</b><small>3 steps drafted · 14s</small></div></li>
+                <li class="is-done"><span class="ip-timeline__dot"></span><div><b>Evaluation Agent</b><small>4 limitations noted · 9s</small></div></li>
+                <li class="is-done"><span class="ip-timeline__dot"></span><div><b>Report Builder</b><small>Report ready · 6s</small></div></li>
+              </ol>
+            </div>
+          </div>
+        </article>
+        <article class="card card--row card--open span-4">
+          <h3>Cites evidence for the incident report</h3>
+          <p>Uploaded logs, runbooks and web pages get numbered references beside the claim they support.</p>
+          <div class="panel ui ip-panel ip-panel--sources" role="img" aria-label="Four numbered sources for one claim: a log, a shared runbook, official nginx documentation and a deploy diff">
+            <div class="ip-source-stack" aria-hidden="true">
+              <div class="ip-source-stack__head"><span>Sources for claim 1</span><span>4</span></div>
+              <div class="ip-source-row"><span class="ip-source-type">LOG</span><div><b>gateway.log</b><small>Uploaded · line 842</small></div><span class="ip-cite">1</span></div>
+              <div class="ip-source-row"><span class="ip-source-type">KB</span><div><b>Checkout runbook</b><small>Shared · recovery step 4</small></div><span class="ip-cite">2</span></div>
+              <div class="ip-source-row"><span class="ip-source-type">WEB</span><div><b>nginx upstream docs</b><small>Official docs · retrieved today</small></div><span class="ip-cite">3</span></div>
+              <div class="ip-source-row"><span class="ip-source-type">DIFF</span><div><b>Deploy 1f8c2a</b><small>Repository · checkout-api</small></div><span class="ip-cite">4</span></div>
+              <p class="ip-source-note"><span class="ip-source-note__dot"></span>Observed and inferred findings are labelled separately.</p>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section ip-evidence-section" id="evidence" aria-labelledby="evidence-h">
+    <div class="wrap">
+      <div class="section-head section-head--center">
+        <h2 id="evidence-h">Incident evidence behind every report claim</h2>
+        <p>Nothing counts as proof because an agent says so. The report shows what was observed, what was inferred and what is still missing.</p>
+      </div>
+      <div class="grid ip-proof" data-moment="counter-rolls">
+        <div class="ip-proof__item">
+          <p class="t-stat">6</p>
+          <p class="ip-proof__label">specialist agents on every incident</p>
+          <p class="ip-proof__line">Analyzer, planner, investigator, remediation, evaluation and report.</p>
+        </div>
+        <div class="ip-proof__item">
+          <p class="t-stat">1</p>
+          <p class="ip-proof__label">report, with its evidence in place</p>
+          <p class="ip-proof__line">Findings, alternatives, limitations and recovery steps in one document.</p>
+        </div>
+        <div class="ip-proof__item">
+          <p class="t-stat">0</p>
+          <p class="ip-proof__label">commands executed on your behalf</p>
+          <p class="ip-proof__line">Every remediation command is a suggestion for an engineer to review.</p>
+        </div>
+      </div>
+      <div class="ip-proof-foot">
+        <p>Sources keep their type: uploaded log, shared knowledge base, private document or web page.</p>
+      </div>
+      <div class="ip-findings" aria-label="How the report labels observed, inferred and missing findings">
+        <div>
+          <span class="ip-finding-tag">Observed</span>
+          <p>nginx reported “upstream connect error: no live connections” in gateway.log, line 842.</p>
+        </div>
+        <div>
+          <span class="ip-finding-tag">Inferred</span>
+          <p>The keep-alive change in deploy 1f8c2a exhausted the upstream pool under normal load.</p>
+        </div>
+        <div>
+          <span class="ip-finding-tag">Missing</span>
+          <p>Whether another checkout service shares the same upstream connection pool.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="control" aria-labelledby="control-h">
+    <div class="wrap">
+      <div class="grid ip-control">
+        <div class="span-5">
+          <div class="section-head">
+            <h2 id="control-h">Incident remediation reports wait for approval</h2>
+          </div>
+          <div class="ip-control__copy">
+            <p>IncidentPilot never runs a command. It writes the recovery steps, labels the risk and waits for an engineer to decide.</p>
+            <ul class="ip-control__list">
+              <li><span>01</span><p><b>Commands are suggestions.</b> Copy them, review them, run them yourself.</p></li>
+              <li><span>02</span><p><b>Webhook delivery needs approval.</b> The report is previewed before anything leaves the console.</p></li>
+              <li><span>03</span><p><b>Shared documents stay read-only.</b> Private and shared knowledge keep separate permissions.</p></li>
+            </ul>
+            <a class="link" href="#console">See the approval step<span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+        <div class="span-6 start-7">
+          <div class="ip-approval ui" role="img" aria-label="A remediation report with a command and a webhook approval dialog: the command is copied, never executed, and the report must be previewed and confirmed before sending">
+            <div class="ip-approval__window" aria-hidden="true">
+              <div class="ip-approval__bar"><span class="ip-dots"><i></i><i></i><i></i></span><span>Report · INC-2041</span><span class="ip-approval__flag">Needs approval</span></div>
+              <div class="ip-approval__body">
+                <p class="ip-label">Step 1 · Restore keep-alive</p>
+                <p class="ip-approval__line">Suggested for the checkout service. Nothing runs from IncidentPilot.</p>
+                <div class="ip-command"><code>kubectl rollout restart deploy/checkout-api</code><span>Copy</span></div>
+                <div class="ip-approval__meta"><span>Risk</span><b>Low</b><span>Rollback</span><b>Previous ReplicaSet</b></div>
+                <div class="ip-webhook">
+                  <div class="ip-webhook__head"><span class="ip-webhook__icon">↗</span><div><b>Send report to webhook</b><small>Preview the payload before delivery.</small></div></div>
+                  <div class="ip-webhook__row"><span>incident-response-prod</span><span class="ip-webhook__check">✓</span></div>
+                  <div class="ip-webhook__actions"><span>Cancel</span><span class="ip-webhook__send">Preview and send</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer closing footer--dark ground-inverse" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--type">
+      <div class="section-head">
+        <h2 id="close-h">Start an incident investigation</h2>
+        <p class="t-lead">Open the console and start an investigation. Six agents handle the first pass; you keep the final call.</p>
+      </div>
+      <a class="btn btn--primary" href="http://localhost:3000/app" data-console-link>Open console<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-5 stack-5">
+          <a class="footer__mark" href="#top"><img src="/logo-mark.svg" width="30" height="30" alt=""><span>IncidentPilot <small>AI</small></span></a>
+          <p class="footer__lede">Incident investigation and remediation planning for engineering teams.</p>
+        </div>
+        <div class="span-2 footer__col"><h3>Product</h3><ul><li><a href="#console">Workspace</a></li><li><a href="#capabilities">Agents</a></li><li><a href="#evidence">Evidence</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Trust</h3><ul><li><a href="#control">Approval</a></li><li><a href="#evidence">Sources</a></li></ul></div>
+        <div class="span-3 footer__col"><h3>Sign-in</h3><ul><li>Google</li><li>GitHub</li><li>OpenRouter key</li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span>&copy; 2026 IncidentPilot AI</span>
+        <span>No commands are executed from this site or the console.</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script type="module" src="/src/main.ts"></script>
+<script type="module" src="/assets/system.js"></script>
+<script type="module" src="/assets/motion/motion.js"></script>
+<script type="module" src="/assets/layout/layout.js"></script>
+</body>
+</html>

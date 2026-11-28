@@ -115,6 +115,24 @@ services:
     security_opt:
       - no-new-privileges:true
 
+  saas:
+    image: incidentpilot-saas:local
+    build:
+      context: ./saas
+      args:
+        VITE_CONSOLE_URL: "${VITE_CONSOLE_URL:-http://localhost:3000/app}"
+    ports:
+      - "${SAAS_PORT:-5173}:80"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/healthz"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+
 volumes:
   api-data:
   postgres-data:

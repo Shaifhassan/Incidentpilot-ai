@@ -58,3 +58,10 @@ Added docs/AUTH_CREDENTIAL_SETUP.md with Google/GitHub console steps, exact loca
 - Fixed: backend crash from `DATABASE_DISABLE_PREPARED_STATEMENTS=   # comment` in `backend/.env` (env_file passes the comment through) by setting it in compose.
 - Caveats: stop the standalone `frontend/` compose (port 3000) first. Old URLs like `/app` no longer exist; use `/console/app`. Local `.env` files copied from older examples must not set `AUTH_JWKS_URL`, `AUTH_UPSTREAM` or `FRONTEND_PORT`.
 - Fixed (clean start): `web` crashed with "host not found in upstream auth" because its nginx resolves `AUTH_UPSTREAM` at startup; compose now sets it to `http://127.0.0.1:3001` (unused behind the gateway). Verified with `docker compose down` then `up --build -d --wait`: all 6 services healthy.
+
+## 2026-11-28 — Root Compose: one public origin, loopback gateway
+- `.env`: `FRONTEND_ORIGIN` and `AUTH_PUBLIC_ORIGIN` are replaced by **`PUBLIC_ORIGIN`** (default `http://localhost:3000`; no path, no trailing slash). It feeds `CORS_ALLOWED_ORIGINS`, `AUTH_ISSUER`/`AUTH_AUDIENCE`, `BETTER_AUTH_URL` and the `web` build args, so changing it needs `docker compose up --build`. Rename the old keys in existing `.env` files.
+- Gateway publishes `${GATEWAY_BIND:-127.0.0.1}:${GATEWAY_PORT:-3000}`. Put TLS in front (e.g. `tailscale serve --bg 3000` / `tailscale funnel --bg 3000` with `PUBLIC_ORIGIN=https://<machine>.<tailnet>.ts.net`); set `GATEWAY_BIND=0.0.0.0` only to serve plain HTTP on the LAN.
+- `gateway/nginx.conf`: forwards an incoming `X-Forwarded-Proto` (falls back to `$scheme`), `/console` redirect keeps the query string, body limit 25 MB (backend limit 20 MB).
+- Gateway waits for `saas`/`web` healthy but only for `api`/`auth` started; their routes return 502 until ready. `auth` healthcheck is declared in compose. All services rotate logs (json-file, 3 x 10 MB).
+- Verified: `docker compose config`, `nginx -t`. Not verified: a full stack start with these changes.

@@ -1,4 +1,4 @@
-const consoleUrl = import.meta.env.VITE_CONSOLE_URL || "http://localhost:3000/app";
+const consoleUrl = import.meta.env.VITE_CONSOLE_URL || "/console/";
 
 for (const link of document.querySelectorAll<HTMLAnchorElement>("[data-console-link]")) {
   link.href = consoleUrl;

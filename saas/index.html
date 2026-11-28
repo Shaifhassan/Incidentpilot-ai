@@ -29,6 +29,9 @@
   <link rel="modulepreload" href="/assets/moments/lib.js">
   <link rel="modulepreload" href="/assets/moments/counter-rolls/moment.js">
   <style>
+    html {
+      scroll-behavior: smooth;
+    }
     :root {
       --p-bg: #f7f9f6; --p-surface: #eef2ed; --p-ink: #1d2621; --p-muted: #47514b;
       --p-accent: #26785b; --p-accent-ink: #f7f9f6; --p-action: #26785b; --p-action-ink: #f7f9f6;
@@ -61,7 +64,7 @@
       <div class="nav__item"><a class="nav__link" href="#control">Approval</a></div>
     </nav>
     <div class="nav__actions">
-      <a class="btn btn--primary" href="http://localhost:3000/app" data-console-link>Open console</a>
+      <a class="btn btn--primary" href="/console/" data-console-link>Open console</a>
     </div>
     <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
       <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
@@ -78,7 +81,7 @@
           <h1 id="hero-h">Incident response for on-call teams</h1>
           <p class="hero__lead">Describe the outage or attach the logs. Six specialist agents trace the likely cause, cite the evidence and draft a recovery plan your team approves.</p>
           <div class="btn-row">
-            <a class="btn btn--primary" href="http://localhost:3000/app" data-console-link>Open console<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+            <a class="btn btn--primary" href="/console/" data-console-link>Open console<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
             <a class="btn btn--secondary" href="#console">See how it works</a>
           </div>
           <p class="hero__micro">Google and GitHub sign-in. Bring your own OpenRouter key.</p>
@@ -376,7 +379,7 @@
         <h2 id="close-h">Start an incident investigation</h2>
         <p class="t-lead">Open the console and start an investigation. Six agents handle the first pass; you keep the final call.</p>
       </div>
-      <a class="btn btn--primary" href="http://localhost:3000/app" data-console-link>Open console<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+      <a class="btn btn--primary" href="/console/" data-console-link>Open console<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
     </div>
     <div class="closing__links">
       <div class="grid">

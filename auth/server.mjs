@@ -14,6 +14,7 @@ const required = (name) => {
 
 const publicOrigin = env("BETTER_AUTH_URL", "http://localhost:3000");
 const port = Number(env("PORT", "3001"));
+const basePath = env("AUTH_BASE_PATH", "/api/auth");
 const schema = env("AUTH_DB_SCHEMA", "auth");
 const connectionString = required("AUTH_DATABASE_URL");
 
@@ -41,7 +42,7 @@ if (!Object.keys(socialProviders).length) {
 
 export const auth = betterAuth({
   baseURL: publicOrigin,
-  basePath: "/api/auth",
+  basePath,
   secret: required("BETTER_AUTH_SECRET"),
   trustedOrigins: [publicOrigin],
   database: pool,
@@ -56,7 +57,7 @@ await runMigrations();
 
 const app = new Hono();
 app.get("/healthz", (c) => c.text("ok"));
-app.on(["GET", "POST"], "/api/auth/*", (c) => auth.handler(c.req.raw));
+app.on(["GET", "POST"], `${basePath}/*`, (c) => auth.handler(c.req.raw));
 
 serve({ fetch: app.fetch, port, hostname: "0.0.0.0" }, () =>
   console.log(`Better Auth listening on :${port} (public origin ${publicOrigin})`),

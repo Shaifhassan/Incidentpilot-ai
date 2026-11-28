@@ -44,8 +44,8 @@ export function Login() {
             try {
               const r = await auth.signIn.social({
                 provider,
-                callbackURL: location.origin + "/auth/callback",
-                errorCallbackURL: location.origin + "/login",
+                callbackURL: location.origin + import.meta.env.BASE_URL + "auth/callback",
+                errorCallbackURL: location.origin + import.meta.env.BASE_URL + "login",
               });
               if (r.error) throw new Error(r.error.message || "Sign-in failed");
             } catch (e) {

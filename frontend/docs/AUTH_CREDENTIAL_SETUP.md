@@ -2,17 +2,19 @@
 
 This guide is for IncidentPilot's current configuration: frontend **http://localhost:3000**, FastAPI **http://localhost:8080**, and an external Better Auth process listening on host port **3001**. Its public address is still **http://localhost:3000**, because the frontend proxy forwards `/api/auth/*` to it.
 
+> **Update (root gateway):** the public auth path is now `/auth`, so register `http://localhost:3000/auth/callback/google` and `http://localhost:3000/auth/callback/github`; JWKS is `/auth/jwks`. Replace `/api/auth` with `/auth` in the rest of this guide when using the root compose.
+>
 > **Update:** the root `compose.yaml` now runs the Better Auth service from `auth/`. Put the variables below in the root `.env` (service `auth`) and run `docker compose up -d`; the prerequisite and "external" wording below predates this.
 
 **Prerequisite:** the repository currently contains a Better Auth browser client and auth proxy, not a running Better Auth server. Creating OAuth credentials or adding environment variables alone will not start that server. It must have a database, mounted Better Auth handler and JWT plugin. See [deployment](DEPLOYMENT.md).
 
 ## 1. Know which environment file owns each setting
 
-| Location | Settings | Contains secrets? |
-|---|---|---|
-| External Better Auth service's private environment | BETTER_AUTH_SECRET, BETTER_AUTH_URL, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET, auth database connection | Yes |
-| frontend/.env | VITE_API_BASE_URL, VITE_BETTER_AUTH_URL, AUTH_UPSTREAM, FRONTEND_PORT | Public URLs/config only |
-| Backend service's environment | AUTH_ISSUER, AUTH_AUDIENCE, AUTH_JWKS_URL, CORS_ALLOWED_ORIGINS | These particular settings are public |
+| Location                                           | Settings                                                                                                                                      | Contains secrets?                    |
+| -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| External Better Auth service's private environment | BETTER_AUTH_SECRET, BETTER_AUTH_URL, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET, auth database connection | Yes                                  |
+| frontend/.env                                      | VITE_API_BASE_URL, VITE_BETTER_AUTH_URL, AUTH_UPSTREAM, FRONTEND_PORT                                                                         | Public URLs/config only              |
+| Backend service's environment                      | AUTH_ISSUER, AUTH_AUDIENCE, AUTH_JWKS_URL, CORS_ALLOWED_ORIGINS                                                                               | These particular settings are public |
 
 Never prefix provider secrets with `VITE_`: those variables are compiled into browser assets. Do not paste credentials into chat, commit private .env files, or put Google/GitHub secrets in frontend Docker build args. The existing frontend Compose does not pass provider secrets to an auth service.
 
@@ -23,11 +25,11 @@ Never prefix provider secrets with `VITE_`: those variables are compiled into br
 3. Open **Clients → Create client**, or **APIs & Services → Credentials → Create credentials → OAuth client ID**. Select **Web application**.
 4. Use these values:
 
-| Google field | Local value |
-|---|---|
-| Name | IncidentPilot Local Web |
-| Authorized JavaScript origins | http://localhost:3000 |
-| Authorized redirect URIs | http://localhost:3000/api/auth/callback/google |
+| Google field                  | Local value                                |
+| ----------------------------- | ------------------------------------------ |
+| Name                          | IncidentPilot Local Web                    |
+| Authorized JavaScript origins | http://localhost:3000                      |
+| Authorized redirect URIs      | http://localhost:3000/auth/callback/google |
 
 5. Copy **Client ID** to `GOOGLE_CLIENT_ID` and **Client secret** to `GOOGLE_CLIENT_SECRET` in the Better Auth server environment. Save the secret privately when creating it.
 
@@ -39,12 +41,12 @@ Use the exact scheme, host, port and callback path. Basic sign-in does not need 
 2. Choose **OAuth Apps → New OAuth App** (or **Register a new application**).
 3. Enter:
 
-| GitHub field | Local value |
-|---|---|
-| Application name | IncidentPilot AI Local |
-| Homepage URL | http://localhost:3000 |
-| Application description | Incident investigation and remediation assistant |
-| Authorization callback URL | http://localhost:3000/api/auth/callback/github |
+| GitHub field               | Local value                                      |
+| -------------------------- | ------------------------------------------------ |
+| Application name           | IncidentPilot AI Local                           |
+| Homepage URL               | http://localhost:3000                            |
+| Application description    | Incident investigation and remediation assistant |
+| Authorization callback URL | http://localhost:3000/auth/callback/github       |
 
 4. Register the application. Copy its **Client ID** to `GITHUB_CLIENT_ID`.
 5. Generate a client secret on the app settings page and save it privately as `GITHUB_CLIENT_SECRET`.
@@ -179,16 +181,16 @@ Use your real HTTPS API origin for VITE_API_BASE_URL. AUTH_UPSTREAM remains the 
 
 ## Troubleshooting
 
-| Symptom | Check |
-|---|---|
-| Google redirect_uri_mismatch | BETTER_AUTH_URL and registered redirect URI must agree exactly, including port and `/api/auth/callback/google` |
-| Google testing access blocked | Consent audience, test-user list and chosen account |
-| GitHub callback rejected | OAuth app callback and public Better Auth origin; do not register private upstream port 3001 |
-| GitHub email_not_found | `user:email` scope; if using a GitHub App, its email-address read permission |
-| `/api/auth/*` returns 502 | External auth server is missing/unreachable; inspect AUTH_UPSTREAM and listen address |
-| `/api/auth/*` returns frontend HTML | Proxy/handler path is incorrect or missing |
-| Login works but FastAPI returns 401 | JWT plugin, issuer/audience, reachable JWKS and applied JWT tables |
-| Missing client credentials | Variables must be loaded into the auth server and mapped in socialProviders |
-| State/cookie errors | Use localhost consistently instead of alternating with 127.0.0.1; check public base URL, trusted origin and proxy/cookie configuration |
+| Symptom                             | Check                                                                                                                                  |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Google redirect_uri_mismatch        | BETTER_AUTH_URL and registered redirect URI must agree exactly, including port and `/api/auth/callback/google`                         |
+| Google testing access blocked       | Consent audience, test-user list and chosen account                                                                                    |
+| GitHub callback rejected            | OAuth app callback and public Better Auth origin; do not register private upstream port 3001                                           |
+| GitHub email_not_found              | `user:email` scope; if using a GitHub App, its email-address read permission                                                           |
+| `/api/auth/*` returns 502           | External auth server is missing/unreachable; inspect AUTH_UPSTREAM and listen address                                                  |
+| `/api/auth/*` returns frontend HTML | Proxy/handler path is incorrect or missing                                                                                             |
+| Login works but FastAPI returns 401 | JWT plugin, issuer/audience, reachable JWKS and applied JWT tables                                                                     |
+| Missing client credentials          | Variables must be loaded into the auth server and mapped in socialProviders                                                            |
+| State/cookie errors                 | Use localhost consistently instead of alternating with 127.0.0.1; check public base URL, trusted origin and proxy/cookie configuration |
 
 Prepared against project configuration and linked official documentation on 2026-11-28. This guide does not create provider registrations, collect secrets, deploy the missing auth service or claim a live OAuth test.

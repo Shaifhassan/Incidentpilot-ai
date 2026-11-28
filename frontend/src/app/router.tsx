@@ -40,7 +40,7 @@ export function App() {
   return (
     <Boundary>
       <QueryClientProvider client={client}>
-        <BrowserRouter>
+        <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, "")}>
           <Suspense
             fallback={
               <div role="status" className="skeleton">

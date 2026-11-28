@@ -378,7 +378,7 @@ export function Settings() {
                 await client.cancelQueries();
                 client.clear();
                 ui.clear();
-                location.assign("/login");
+                location.assign(import.meta.env.BASE_URL + "login");
               } catch (e) {
                 setError(e);
               }

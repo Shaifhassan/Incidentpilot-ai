@@ -34,7 +34,7 @@ services:
       AUTH_ISSUER: "${AUTH_PUBLIC_ORIGIN:-http://localhost:3000}"
       AUTH_AUDIENCE: "${AUTH_PUBLIC_ORIGIN:-http://localhost:3000}"
       # Docker service address for public key retrieval; issuer remains browser-visible.
-      AUTH_JWKS_URL: "${AUTH_JWKS_URL:-http://web/api/auth/jwks}"
+      AUTH_JWKS_URL: "${AUTH_JWKS_URL:-http://auth:3001/auth/jwks}"
       LANCEDB_PATH: /data/lancedb
       ATTACHMENT_STORAGE_PATH: /data/attachments
       HF_HOME: /data/model-cache
@@ -43,8 +43,6 @@ services:
       DATABASE_SSL_MODE: "${DATABASE_SSL_MODE:-disable}"
       # Explicit: backend/.env has an inline comment after an empty value that env_file passes through verbatim.
       DATABASE_DISABLE_PREPARED_STATEMENTS: "${DATABASE_DISABLE_PREPARED_STATEMENTS:-false}"
-    ports:
-      - "${API_PORT:-8080}:8000"
     volumes:
       - api-data:/data
     extra_hosts:
@@ -72,6 +70,7 @@ services:
     environment:
       PORT: "3001"
       BETTER_AUTH_URL: "${AUTH_PUBLIC_ORIGIN:-http://localhost:3000}"
+      AUTH_BASE_PATH: /auth
       # Dev default; set a stable random value (32+ chars) in .env for anything shared.
       BETTER_AUTH_SECRET: "${BETTER_AUTH_SECRET:-dev-only-change-me-dev-only-change-me}"
       AUTH_DATABASE_URL: "postgresql://incidentpilot:${DB_PASSWORD:-incidentpilot}@db:5432/incidentpilot"
@@ -92,19 +91,15 @@ services:
     build:
       context: ./frontend
       args:
-        VITE_API_BASE_URL: "${VITE_API_BASE_URL:-http://localhost:8080}"
+        # Same-origin via the gateway: API at /api/v1, auth at /auth, SPA under /console/.
+        VITE_API_BASE_URL: "${AUTH_PUBLIC_ORIGIN:-http://localhost:3000}"
         VITE_BETTER_AUTH_URL: "${AUTH_PUBLIC_ORIGIN:-http://localhost:3000}"
+        VITE_BETTER_AUTH_BASE_PATH: /auth
+        VITE_BASE_PATH: /console/
     environment:
-      AUTH_UPSTREAM: "${AUTH_UPSTREAM:-http://auth:3001}"
-    ports:
-      - "${FRONTEND_PORT:-3000}:80"
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
-    depends_on:
-      api:
-        condition: service_healthy
-      auth:
-        condition: service_healthy
+      # Unused behind the gateway (it routes /auth to the auth service). Must resolve at nginx start,
+      # so do not point it at a sibling service that may not exist yet.
+      AUTH_UPSTREAM: "http://127.0.0.1:3001"
     healthcheck:
       test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/healthz"]
       interval: 15s
@@ -120,15 +115,37 @@ services:
     build:
       context: ./saas
       args:
-        VITE_CONSOLE_URL: "${VITE_CONSOLE_URL:-http://localhost:3000/app}"
-    ports:
-      - "${SAAS_PORT:-5173}:80"
+        VITE_CONSOLE_URL: "${VITE_CONSOLE_URL:-/console/}"
     healthcheck:
       test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/healthz"]
       interval: 15s
       timeout: 3s
       retries: 3
       start_period: 5s
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+
+  gateway:
+    image: nginx:1.28-alpine
+    ports:
+      - "${GATEWAY_PORT:-3000}:80"
+    volumes:
+      - ./gateway/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      saas:
+        condition: service_healthy
+      web:
+        condition: service_healthy
+      auth:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/healthz"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true

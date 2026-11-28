@@ -9,6 +9,7 @@ export const apiBase =
   ) + "/api/v1";
 export const auth = createAuthClient({
   baseURL: import.meta.env.VITE_BETTER_AUTH_URL || "http://localhost:3000",
+  basePath: import.meta.env.VITE_BETTER_AUTH_BASE_PATH || "/api/auth",
   plugins: [jwtClient()],
 });
 export class ApiError extends Error {

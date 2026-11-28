@@ -3,7 +3,7 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY . .
-ARG VITE_CONSOLE_URL=http://localhost:3000/app
+ARG VITE_CONSOLE_URL=/console/
 ENV VITE_CONSOLE_URL=$VITE_CONSOLE_URL
 RUN npm run build
 

@@ -73,6 +73,22 @@ export function Modal({
     </Dialog.Root>
   );
 }
+function describeError(error: unknown): string {
+  if (typeof error === "string") return error;
+  if (typeof error === "object" && error !== null) {
+    const e = error as { message?: unknown; statusText?: unknown; status?: unknown };
+    if (typeof e.message === "string" && e.message) return e.message;
+    // Better Auth / fetch errors may carry only a status.
+    const status = [e.status, e.statusText].filter(Boolean).join(" ");
+    if (status) return `Request failed (${status}). Check that the auth service is reachable.`;
+    try {
+      return JSON.stringify(error);
+    } catch {
+      /* fall through */
+    }
+  }
+  return String(error);
+}
 export function ErrorBox({
   error,
   retry,
@@ -82,9 +98,7 @@ export function ErrorBox({
 }) {
   return error ? (
     <div role="alert" className="error">
-      {typeof error === "object" && error !== null && "message" in error
-        ? String(error.message)
-        : String(error)}
+      {describeError(error)}
       {retry && <Button onClick={retry}>Try again</Button>}
     </div>
   ) : null;

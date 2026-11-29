@@ -15,6 +15,8 @@ Browser API origin defaults to `http://localhost:8080`; central transport append
 - KB metadata supports title, technology, category, product_version and source_url. No description field exists.
 - Model override PUT replaces the complete `agents` map. Preserve unaffected overrides; null values inherit.
 - Webhook secret field is `signing_secret`; response contains only `has_signing_secret`.
+- Webhook creation accepts `kind: "generic" | "slack"` and defaults to generic. A Slack response exposes
+  only the host origin in `url`. Editing can omit `url` to keep the current Slack credential.
 - ActionStep has command/risk/expected_outcome/requires_human_approval; no separate precautions property. Render available schema fields.
 
 ## Domain operations

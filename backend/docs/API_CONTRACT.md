@@ -203,6 +203,15 @@ POST /api/v1/webhooks
 → `201 {"id","name","url","enabled","has_signing_secret":true,"created_at","updated_at"}` (secret is write-only).
 Destinations must be public http(s) hosts (see business rules); otherwise 422 `unsafe_webhook_destination`.
 
+Set `kind: "slack"` when creating a Slack destination. Its `url` must be an HTTPS Slack or GovSlack
+incoming webhook URL under `/services/`. The backend encrypts the full URL and returns only its origin
+in `WebhookOut.url`. Rotate the URL with PATCH or omit it to keep the current credential. The kind is
+set at creation. Omitting `kind` creates a generic webhook. The optional signing secret applies to generic
+webhooks.
+
+Slack receives a JSON message with `text`. The test endpoint posts a test message. Approved report sends
+include the investigation ID, title, severity, summary and probable root cause when available.
+
 Send an approved report: `POST /api/v1/investigations/{id}/webhooks/{webhook_id}/send` →
 ```json
 {"event_id":"e7…","status":"success","attempts":1,"http_status":200,
@@ -210,7 +219,7 @@ Send an approved report: `POST /api/v1/investigations/{id}/webhooks/{webhook_id}
                 "attempt":1,"status":"success","http_status":200,"error_message":null,"duration_ms":143,"attempted_at":"…"}]}
 ```
 
-**Outgoing request** (`POST <webhook url>`, `Content-Type: application/json`):
+**Generic outgoing request** (`POST <webhook url>`, `Content-Type: application/json`):
 | Header | Value |
 |---|---|
 | `X-IncidentPilot-Event` | `investigation.report` or `webhook.test` |

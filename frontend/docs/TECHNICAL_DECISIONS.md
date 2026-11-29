@@ -34,3 +34,8 @@ Integration harness lives under frontend/scripts, imports the unchanged backend 
 ## Credential documentation
 
 Provider secrets are documented exclusively for the external auth runtime; frontend/.env remains public connection configuration. AUTH_DATABASE_URL in the guide is an explicitly mapped example variable, not a built-in Better Auth setting. The server configuration is a reference, not an implemented auth service.
+
+## Slack incoming webhooks
+
+Integrations offers Slack as a webhook type when creating a destination. The URL is entered as a password
+and can be replaced when editing. Approved report sends use the existing destination picker and confirmation.

@@ -409,7 +409,8 @@ class KnowledgeStatsOut(BaseModel):
 
 class WebhookCreate(BaseModel):
     name: str = Field(min_length=1, max_length=255)
-    url: AnyHttpUrl
+    url: AnyHttpUrl = Field(description="Destination URL. Slack incoming webhook URLs are write-only.")
+    kind: Literal["generic", "slack"] = "generic"
     enabled: bool = True
     signing_secret: str | None = Field(default=None, min_length=8, max_length=500,
                                        description="Optional HMAC-SHA256 signing secret (write-only)")
@@ -424,7 +425,7 @@ class WebhookCreate(BaseModel):
 
 class WebhookPatch(BaseModel):
     name: str | None = Field(default=None, min_length=1, max_length=255)
-    url: AnyHttpUrl | None = None
+    url: AnyHttpUrl | None = Field(default=None, description="Replacement URL. Slack URLs are write-only.")
     enabled: bool | None = None
     signing_secret: str | None = Field(default=None, max_length=500,
                                        description="Set a new secret; empty string removes it")
@@ -433,7 +434,8 @@ class WebhookPatch(BaseModel):
 class WebhookOut(ApiModel):
     id: uuid.UUID
     name: str
-    url: str
+    url: str = Field(description="Destination URL for generic webhooks, host origin for Slack.")
+    kind: Literal["generic", "slack"]
     enabled: bool
     has_signing_secret: bool
     created_at: datetime

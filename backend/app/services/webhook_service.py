@@ -1,4 +1,4 @@
-"""Generic outgoing webhooks (n8n, Zapier, custom). Explicit user initiation only (MVP)."""
+"""Deliver approved reports to generic and Slack incoming webhooks."""
 
 from __future__ import annotations
 
@@ -6,6 +6,7 @@ import asyncio
 import hashlib
 import hmac
 import json
+import re
 import time
 import uuid
 from typing import TYPE_CHECKING, Any
@@ -15,7 +16,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import APP_VERSION
-from app.core.errors import ConflictError
+from app.core.errors import ConflictError, ValidationFailedError
 from app.core.timeutil import utcnow
 from app.models import User, WebhookConfig, WebhookDelivery
 from app.models.enums import DeliveryStatus
@@ -34,10 +35,11 @@ if TYPE_CHECKING:
     from app.container import Container
 
 RETRYABLE = {408, 425, 429, 500, 502, 503, 504}
+SLACK_URL = re.compile(r"(https://hooks\.slack(?:-gov)?\.com)/services/(?:[A-Za-z0-9_-]+/){2}[A-Za-z0-9_-]+")
 
 
 def webhook_out(row: WebhookConfig) -> WebhookOut:
-    return WebhookOut(id=row.id, name=row.name, url=row.url, enabled=row.enabled,
+    return WebhookOut(id=row.id, name=row.name, url=row.url, kind=row.kind, enabled=row.enabled,
                       has_signing_secret=bool(row.encrypted_secret), created_at=row.created_at,
                       updated_at=row.updated_at)
 
@@ -83,6 +85,27 @@ def build_test_payload(event_id: str) -> dict[str, Any]:
     }
 
 
+def slack_payload(event_type: str, payload: dict[str, Any]) -> dict[str, Any]:
+    if event_type == "webhook.test":
+        text = payload["summary"]
+    else:
+        lines = [
+            f"IncidentPilot AI | {payload['title'][:250]}",
+            f"Severity: {payload['severity']}",
+            f"Investigation: {payload['investigation_id']}",
+            payload["summary"][:2500],
+        ]
+        if cause := payload["probable_root_cause"]:
+            lines.append(f"Probable root cause: {cause['title'][:250]} — {cause['description'][:700]}")
+        text = "\n".join(lines)
+    return {
+        "text": text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;"),
+        "mrkdwn": False,
+        "unfurl_links": False,
+        "unfurl_media": False,
+    }
+
+
 class WebhookService:
     def __init__(self, container: Container) -> None:
         self.c = container
@@ -96,12 +119,14 @@ class WebhookService:
 
     # ------------------------------------------------------------------- CRUD
     async def create(self, session: AsyncSession, user: User, body: WebhookCreate) -> WebhookOut:
-        url = str(body.url)
-        await self._validate_url(url)
         row = WebhookConfig(
-            user_id=user.id, name=body.name.strip(), url=url, enabled=body.enabled,
-            encrypted_secret=self.c.secret_box.encrypt(body.signing_secret) if body.signing_secret else None,
+            user_id=user.id, name=body.name.strip(), kind=body.kind, enabled=body.enabled,
         )
+        if body.kind == "slack" and body.signing_secret:
+            raise ValidationFailedError("Signing secrets are only supported for generic webhooks")
+        await self._set_url(row, str(body.url))
+        if body.signing_secret:
+            row.encrypted_secret = self.c.secret_box.encrypt(body.signing_secret)
         session.add(row)
         await session.flush()
         return webhook_out(row)
@@ -116,10 +141,10 @@ class WebhookService:
     async def patch(self, session: AsyncSession, user: User, webhook_id: uuid.UUID, body: WebhookPatch) -> WebhookOut:
         row = await owned_webhook(session, user.id, webhook_id)
         data = body.model_dump(exclude_unset=True)
-        if data.get("url") is not None:
-            url = str(body.url)
-            await self._validate_url(url)
-            row.url = url
+        if row.kind == "slack" and body.signing_secret:
+            raise ValidationFailedError("Signing secrets are only supported for generic webhooks")
+        if body.url is not None:
+            await self._set_url(row, str(body.url))
         if data.get("name") is not None:
             row.name = data["name"].strip()
         if data.get("enabled") is not None:
@@ -130,6 +155,16 @@ class WebhookService:
         row.updated_at = utcnow()
         await session.flush()
         return webhook_out(row)
+
+    async def _set_url(self, row: WebhookConfig, url: str) -> None:
+        if len(url) > 2048:
+            raise ValidationFailedError("Webhook URL is too long")
+        match = SLACK_URL.fullmatch(url) if row.kind == "slack" else None
+        if row.kind == "slack" and not match:
+            raise UnsafeDestinationError("Use an HTTPS Slack incoming webhook URL")
+        await self._validate_url(url)
+        row.url = match[1] if match else url
+        row.encrypted_url = self.c.secret_box.encrypt(url) if match else None
 
     async def delete(self, session: AsyncSession, user: User, webhook_id: uuid.UUID) -> None:
         row = await owned_webhook(session, user.id, webhook_id)
@@ -166,6 +201,9 @@ class WebhookService:
 
     async def _deliver(self, session: AsyncSession, hook: WebhookConfig, investigation_id: uuid.UUID | None,
                        event_id: str, event_type: str, payload: dict[str, Any]) -> WebhookSendOut:
+        url = self.c.secret_box.decrypt(hook.encrypted_url) if hook.encrypted_url else hook.url
+        if hook.kind == "slack":
+            payload = slack_payload(event_type, payload)
         body = json.dumps(payload, separators=(",", ":"), default=str).encode()
         secret = self.c.secret_box.decrypt(hook.encrypted_secret) if hook.encrypted_secret else None
         attempts: list[WebhookDelivery] = []
@@ -176,7 +214,7 @@ class WebhookService:
             retry = False
             try:
                 dest = await resolve_destination(
-                    hook.url, allow_http=self.settings.webhook_allow_http,
+                    url, allow_http=self.settings.webhook_allow_http,
                     allow_private=self.settings.webhook_allow_private_destinations, resolver=self.c.dns_resolver,
                 )
                 timestamp = str(int(time.time()))

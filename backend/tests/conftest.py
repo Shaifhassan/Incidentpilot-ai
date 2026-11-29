@@ -100,6 +100,7 @@ class WebhookRecorder:
 
 async def public_resolver(host: str, port: int) -> list[str]:
     table = {"hooks.example.com": ["93.184.216.34"], "rebind.example.com": ["10.0.0.5"],
+             "hooks.slack.com": ["93.184.216.34"],
              "n8n.example.org": ["2606:2800:220:1:248:1893:25c8:1946"]}
     if host not in table:
         raise OSError("not found")

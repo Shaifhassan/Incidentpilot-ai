@@ -39,3 +39,20 @@ if (sections.length && "IntersectionObserver" in window) {
 
   for (const section of sections) observer.observe(section);
 }
+
+// Load the YouTube player only after a click: no third-party requests until the visitor opts in.
+for (const player of document.querySelectorAll<HTMLElement>(".ip-demo__player[data-video-id]")) {
+  const button = player.querySelector<HTMLButtonElement>(".ip-demo__play");
+  const id = player.dataset.videoId;
+  if (!button || !id) continue;
+  button.addEventListener("click", () => {
+    const frame = document.createElement("iframe");
+    frame.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0&modestbranding=1`;
+    frame.title = "IncidentPilot AI demo video";
+    frame.allow = "accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen";
+    frame.allowFullscreen = true;
+    frame.referrerPolicy = "strict-origin-when-cross-origin";
+    button.replaceWith(frame);
+    frame.focus();
+  });
+}

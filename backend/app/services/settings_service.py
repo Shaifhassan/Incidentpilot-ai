@@ -24,6 +24,7 @@ from app.schemas.api import (
     OpenRouterKeyStatus,
     SettingsOut,
     SettingsPatch,
+    TavilyKeyStatus,
 )
 
 if TYPE_CHECKING:
@@ -55,6 +56,14 @@ class SettingsService:
         except SecretDecryptionError:
             return None
 
+    def decrypt_tavily_key(self, row: UserSettings) -> str | None:
+        if not row.encrypted_tavily_key:
+            return None
+        try:
+            return self.c.secret_box.decrypt(row.encrypted_tavily_key)
+        except SecretDecryptionError:
+            return None
+
     def _out(self, row: UserSettings) -> SettingsOut:
         cfg = row.model_config_data or {}
         defaults = cfg.get("defaults") or {}
@@ -71,6 +80,11 @@ class SettingsService:
                 configured=self.decrypt_key(row) is not None,
                 hint=row.openrouter_key_hint if row.encrypted_openrouter_key else None,
                 validated_at=row.openrouter_key_validated_at,
+            ),
+            tavily_key=TavilyKeyStatus(
+                configured=self.decrypt_tavily_key(row) is not None,
+                hint=row.tavily_key_hint if row.encrypted_tavily_key else None,
+                validated_at=row.tavily_key_validated_at,
             ),
             updated_at=row.updated_at,
         )
@@ -159,6 +173,51 @@ class SettingsService:
             limit_remaining=info.limit_remaining, is_free_tier=info.is_free_tier,
             message="Key is valid" if info.valid else "OpenRouter rejected this API key",
         )
+
+    # -------------------------------------------------------------- BYOK Tavily
+    async def put_tavily_key(self, session: AsyncSession, user: User, api_key: str, validate: bool) -> SettingsOut:
+        api_key = api_key.strip()
+        row = await user_settings(session, user.id)
+        validated_at = None
+        if validate:
+            if not await self._tavily_valid(api_key):
+                raise AppError("Tavily rejected this API key", code="invalid_tavily_key", status_code=400)
+            validated_at = utcnow()
+        row.encrypted_tavily_key = self.c.secret_box.encrypt(api_key)
+        row.tavily_key_hint = key_hint(api_key)
+        row.tavily_key_validated_at = validated_at
+        row.updated_at = utcnow()
+        await session.flush()
+        return self._out(row)
+
+    async def delete_tavily_key(self, session: AsyncSession, user: User) -> SettingsOut:
+        row = await user_settings(session, user.id)
+        row.encrypted_tavily_key = None
+        row.tavily_key_hint = None
+        row.tavily_key_validated_at = None
+        row.updated_at = utcnow()
+        await session.flush()
+        return self._out(row)
+
+    async def test_tavily_key(self, session: AsyncSession, user: User, api_key: str | None) -> KeyTestOut:
+        row = await user_settings(session, user.id)
+        key = api_key.strip() if api_key else self.decrypt_tavily_key(row)
+        if not key:
+            raise ConflictError("No Tavily API key is configured", code="tavily_key_missing")
+        try:
+            valid = await self._tavily_valid(key)
+        except ProviderError as exc:
+            return KeyTestOut(valid=False, message=exc.message)
+        if valid and api_key is None:
+            row.tavily_key_validated_at = utcnow()
+            await session.flush()
+        return KeyTestOut(valid=valid, message="Key is valid" if valid else "Tavily rejected this API key")
+
+    async def _tavily_valid(self, api_key: str) -> bool:
+        client = self.c.tavily_for(api_key)
+        if client is None:
+            raise ProviderError("Web research is disabled on this server", code="web_research_unavailable")
+        return await client.validate()
 
     # ----------------------------------------------------------- agent models
     def _agents_out(self, row: UserSettings, warnings: dict[str, list[str]] | None = None) -> AgentSettingsOut:

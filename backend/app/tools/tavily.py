@@ -10,7 +10,7 @@ from urllib.parse import urlsplit
 import httpx
 
 from app.config import Settings
-from app.core.errors import ProviderError, ProviderTimeoutError
+from app.core.errors import ProviderAuthError, ProviderError, ProviderTimeoutError
 from app.core.redaction import sanitize_search_query
 from app.core.timeutil import utcnow
 from app.providers.openrouter import raise_for_provider_status
@@ -44,9 +44,12 @@ class WebResult:
 
 
 class TavilyClient:
-    def __init__(self, settings: Settings, http: httpx.AsyncClient | None = None) -> None:
+    """Bound to ONE user's key (bring-your-own-key); there is no server-wide Tavily key."""
+
+    def __init__(self, settings: Settings, api_key: str | None = None, http: httpx.AsyncClient | None = None) -> None:
         self.settings = settings
-        self._key = settings.tavily_api_key.get_secret_value() if settings.tavily_api_key else None
+        self._key = api_key or None
+        self._owns_http = http is None
         self._http = http or httpx.AsyncClient(timeout=httpx.Timeout(settings.tavily_timeout_seconds, connect=10))
         self.base_url = settings.tavily_base_url.rstrip("/")
 
@@ -55,7 +58,16 @@ class TavilyClient:
         return bool(self._key) and self.settings.web_research_enabled
 
     async def aclose(self) -> None:
-        await self._http.aclose()
+        if self._owns_http:
+            await self._http.aclose()
+
+    async def validate(self) -> bool:
+        """True if Tavily accepts the key (one minimal search); False if it rejects it. Other errors propagate."""
+        try:
+            await self._post("/search", {"query": "connection test", "max_results": 1, "search_depth": "basic"})
+        except ProviderAuthError:
+            return False
+        return True
 
     async def _post(self, path: str, body: dict) -> dict:
         if not self._key:

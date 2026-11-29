@@ -15,6 +15,8 @@ from app.schemas.api import (
     OpenRouterKeyTestIn,
     SettingsOut,
     SettingsPatch,
+    TavilyKeyIn,
+    TavilyKeyTestIn,
 )
 from app.schemas.common import ERROR_RESPONSES
 
@@ -49,6 +51,25 @@ async def delete_openrouter_key(request: Request, user: CurrentUser, session: Se
 async def test_openrouter_key(request: Request, user: CurrentUser, session: SessionDep,
                               body: OpenRouterKeyTestIn | None = None) -> KeyTestOut:
     return await get_container(request).settings_service.test_key(session, user, body.api_key if body else None)
+
+
+@router.put("/settings/tavily-key", response_model=SettingsOut, summary="Store (encrypted) the user's Tavily key",
+            description="Optional. Web research uses only the caller's own key; it is encrypted at rest and never "
+                        "returned. Only a short hint is exposed.")
+async def put_tavily_key(request: Request, body: TavilyKeyIn, user: CurrentUser, session: SessionDep
+                         ) -> SettingsOut:
+    return await get_container(request).settings_service.put_tavily_key(session, user, body.api_key, body.validate_key)
+
+
+@router.delete("/settings/tavily-key", response_model=SettingsOut, summary="Remove the stored Tavily key")
+async def delete_tavily_key(request: Request, user: CurrentUser, session: SessionDep) -> SettingsOut:
+    return await get_container(request).settings_service.delete_tavily_key(session, user)
+
+
+@router.post("/settings/tavily-key/test", response_model=KeyTestOut, summary="Validate the stored or a supplied Tavily key")
+async def test_tavily_key(request: Request, user: CurrentUser, session: SessionDep,
+                          body: TavilyKeyTestIn | None = None) -> KeyTestOut:
+    return await get_container(request).settings_service.test_tavily_key(session, user, body.api_key if body else None)
 
 
 @router.get("/settings/agents", response_model=AgentSettingsOut, summary="Per-agent model configuration")

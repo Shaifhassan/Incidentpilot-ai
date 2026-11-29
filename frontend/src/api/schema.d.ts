@@ -131,6 +131,44 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/settings/tavily-key": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Store (encrypted) the user's Tavily key
+         * @description Optional. Web research uses only the caller's own key; it is encrypted at rest and never returned. Only a short hint is exposed.
+         */
+        put: operations["put_tavily_key"];
+        post?: never;
+        /** Remove the stored Tavily key */
+        delete: operations["delete_tavily_key"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/settings/tavily-key/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Validate the stored or a supplied Tavily key */
+        post: operations["test_tavily_key"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/settings/agents": {
         parameters: {
             query?: never;
@@ -1700,6 +1738,8 @@ export interface components {
                 [key: string]: unknown;
             };
             openrouter_key: components["schemas"]["OpenRouterKeyStatus"];
+            /** @description Optional user-supplied Tavily key; web research is skipped without it */
+            tavily_key?: components["schemas"]["TavilyKeyStatus"];
             /** Updated At */
             updated_at?: string | null;
         };
@@ -1726,6 +1766,40 @@ export interface components {
          * @enum {string}
          */
         Severity: "critical" | "high" | "medium" | "low" | "unknown";
+        /** TavilyKeyIn */
+        TavilyKeyIn: {
+            /**
+             * Api Key
+             * @description User's own Tavily API key
+             */
+            api_key: string;
+            /**
+             * Validate Key
+             * @description Validate against Tavily before storing
+             * @default true
+             */
+            validate_key: boolean;
+        };
+        /** TavilyKeyStatus */
+        TavilyKeyStatus: {
+            /** Configured */
+            configured: boolean;
+            /**
+             * Hint
+             * @description Last characters of the key, e.g. '…a1b2'
+             */
+            hint?: string | null;
+            /** Validated At */
+            validated_at?: string | null;
+        };
+        /** TavilyKeyTestIn */
+        TavilyKeyTestIn: {
+            /**
+             * Api Key
+             * @description Optional key to test without storing; defaults to the stored key
+             */
+            api_key?: string | null;
+        };
         /** UserOut */
         UserOut: {
             /**
@@ -2260,6 +2334,182 @@ export interface operations {
         requestBody?: {
             content: {
                 "application/json": components["schemas"]["OpenRouterKeyTestIn"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KeyTestOut"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Missing or invalid bearer token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Resource not found or not owned by the caller */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    put_tavily_key: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TavilyKeyIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SettingsOut"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Missing or invalid bearer token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Resource not found or not owned by the caller */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    delete_tavily_key: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SettingsOut"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Missing or invalid bearer token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Resource not found or not owned by the caller */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    test_tavily_key: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["TavilyKeyTestIn"] | null;
             };
         };
         responses: {

@@ -69,7 +69,6 @@ class Settings(BaseSettings):
     default_max_output_tokens: int = 4096
 
     # --- Web research (Tavily) ------------------------------------------------
-    tavily_api_key: SecretStr | None = None
     tavily_base_url: str = "https://api.tavily.com"
     tavily_timeout_seconds: float = 20.0
     tavily_max_results: int = 5
@@ -134,7 +133,7 @@ class Settings(BaseSettings):
     def _parse_origins(cls, value: object) -> object:
         return _split_csv(value)
 
-    @field_validator("tavily_api_key", "langsmith_api_key", "auth_jwt_secret", "app_encryption_key", mode="before")
+    @field_validator("langsmith_api_key", "auth_jwt_secret", "app_encryption_key", mode="before")
     @classmethod
     def _empty_secret_is_none(cls, value: object) -> object:
         if isinstance(value, str) and not value.strip():
@@ -163,10 +162,6 @@ class Settings(BaseSettings):
     @property
     def max_upload_bytes(self) -> int:
         return self.max_upload_size_mb * 1024 * 1024
-
-    @property
-    def tavily_configured(self) -> bool:
-        return self.web_research_enabled and self.tavily_api_key is not None
 
     def production_problems(self) -> list[str]:
         """Configuration errors that must stop the service from starting in production."""

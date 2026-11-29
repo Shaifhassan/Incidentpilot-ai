@@ -31,7 +31,6 @@ AUTH_AUDIENCE=https://<better-auth-host>
 AUTH_JWKS_URL=https://<better-auth-host>/api/auth/jwks
 APP_ENCRYPTION_KEY=<python -c "from cryptography.fernet import Fernet;print(Fernet.generate_key().decode())">
 CORS_ALLOWED_ORIGINS=https://your-frontend.example.com
-TAVILY_API_KEY=tvly-…            # optional
 ```
 No global OpenRouter key exists; users store their own. **Keep `APP_ENCRYPTION_KEY` stable** – rotating it makes
 stored OpenRouter keys and webhook secrets unreadable (users must re-enter them).

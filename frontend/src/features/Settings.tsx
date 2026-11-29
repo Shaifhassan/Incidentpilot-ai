@@ -7,8 +7,30 @@ import { client } from "../app/query";
 import { useUI } from "../stores/ui";
 import { Button, Field, ErrorBox, Loading } from "../components/ui";
 import { Webhooks } from "./Webhooks";
-export function KeySettings() {
-  const q = useQuery({ queryKey: ["settings"], queryFn: api.settings });
+type KeyStatus = { configured: boolean; hint?: string | null };
+const mask = (k?: KeyStatus) =>
+  `${"•".repeat(12)}${(k?.hint || "").replace("…", "")}`;
+function KeyPanel({
+  title,
+  intro,
+  link,
+  linkLabel,
+  field,
+  path,
+  name,
+  status,
+  loadError,
+}: {
+  title: string;
+  intro: string;
+  link: string;
+  linkLabel: string;
+  field: string;
+  path: string;
+  name: string;
+  status?: KeyStatus;
+  loadError: unknown;
+}) {
   const [key, setKey] = useState("");
   const [show, setShow] = useState(false);
   const [notice, setNotice] = useState("");
@@ -16,7 +38,7 @@ export function KeySettings() {
     mutationFn: async (action: "save" | "remove" | "test") => {
       if (action === "test") {
         const r = await request<Schema<"KeyTestOut">>(
-          "/settings/openrouter-key/test",
+          `${path}/test`,
           "POST",
           key ? { api_key: key } : undefined,
         );
@@ -24,7 +46,7 @@ export function KeySettings() {
         return;
       }
       await request(
-        "/settings/openrouter-key",
+        path,
         action === "save" ? "PUT" : "DELETE",
         action === "save" ? { api_key: key, validate_key: true } : undefined,
       );
@@ -37,28 +59,25 @@ export function KeySettings() {
   });
   return (
     <>
-      <h2>OpenRouter connection</h2>
+      <h2>{title}</h2>
+      <p>{intro}</p>
       <p>
-        Charges go directly to your OpenRouter account. Keys are encrypted by
-        the backend and never saved in this browser.
-      </p>
-      <p>
-        {q.data?.openrouter_key.configured
-          ? `Connected · ${"•".repeat(12)}${(q.data.openrouter_key.hint || "").replace("…", "")}`
+        {status?.configured
+          ? `Connected · ${mask(status)}`
           : "No key configured"}
       </p>
-      <a href="https://openrouter.ai/keys" target="_blank" rel="noreferrer">
-        Get an OpenRouter key ↗
+      <a href={link} target="_blank" rel="noreferrer">
+        {linkLabel} ↗
       </a>
-      <Field label="OpenRouter API key">
+      <Field label={field}>
         <input
           autoComplete="off"
           type={show ? "text" : "password"}
           value={key}
           onChange={(e) => setKey(e.target.value)}
           placeholder={
-            q.data?.openrouter_key.configured
-              ? `${"•".repeat(12)}${(q.data.openrouter_key.hint || "").replace("…", "")} (saved — paste a new key to replace)`
+            status?.configured
+              ? `${mask(status)} (saved — paste a new key to replace)`
               : "Paste your key"
           }
         />
@@ -68,9 +87,7 @@ export function KeySettings() {
           {show ? "Hide" : "Show"} key
         </Button>
         <Button
-          disabled={
-            change.isPending || (!key && !q.data?.openrouter_key.configured)
-          }
+          disabled={change.isPending || (!key && !status?.configured)}
           onClick={() => change.mutate("test")}
         >
           Test connection
@@ -83,17 +100,49 @@ export function KeySettings() {
           Validate and save
         </Button>
         <Button
-          disabled={!q.data?.openrouter_key.configured || change.isPending}
+          disabled={!status?.configured || change.isPending}
           onClick={() => {
-            if (confirm("Remove your OpenRouter key?")) change.mutate("remove");
+            if (confirm(`Remove your ${name} key?`)) change.mutate("remove");
           }}
         >
           Remove key
         </Button>
       </div>
       <p role="status">{notice}</p>
-      <ErrorBox error={q.error || change.error} />
+      <ErrorBox error={loadError || change.error} />
     </>
+  );
+}
+export function KeySettings() {
+  const q = useQuery({ queryKey: ["settings"], queryFn: api.settings });
+  return (
+    <KeyPanel
+      title="OpenRouter connection"
+      intro="Charges go directly to your OpenRouter account. Keys are encrypted by the backend and never saved in this browser."
+      link="https://openrouter.ai/keys"
+      linkLabel="Get an OpenRouter key"
+      field="OpenRouter API key"
+      path="/settings/openrouter-key"
+      name="OpenRouter"
+      status={q.data?.openrouter_key}
+      loadError={q.error}
+    />
+  );
+}
+export function TavilyKeySettings() {
+  const q = useQuery({ queryKey: ["settings"], queryFn: api.settings });
+  return (
+    <KeyPanel
+      title="Web research (Tavily)"
+      intro="Optional. Add your own Tavily key to let investigations search the web for official documentation. Without it, investigations use only your knowledge base and attachments. Usage is billed to your Tavily account."
+      link="https://app.tavily.com/home"
+      linkLabel="Get a Tavily key"
+      field="Tavily API key"
+      path="/settings/tavily-key"
+      name="Tavily"
+      status={q.data?.tavily_key}
+      loadError={q.error}
+    />
   );
 }
 export function ModelSettings({
@@ -393,7 +442,12 @@ export function Settings() {
           <ErrorBox error={me.error || error} />
         </>
       )}
-      {tab === "api" && <KeySettings />}
+      {tab === "api" && (
+        <>
+          <KeySettings />
+          <TavilyKeySettings />
+        </>
+      )}
       {tab === "models" && <ModelSettings />}
       {tab === "integrations" && <Webhooks />}
       {tab === "appearance" && (

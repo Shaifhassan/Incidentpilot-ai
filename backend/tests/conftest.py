@@ -123,7 +123,6 @@ def settings(tmp_path: Path) -> Settings:
         embedding_backend="hash",
         rerank_backend="lexical",
         rag_min_relevance_score=0.0,
-        tavily_api_key=None,
         max_upload_size_mb=1,
         log_format="console",
         log_level="WARNING",

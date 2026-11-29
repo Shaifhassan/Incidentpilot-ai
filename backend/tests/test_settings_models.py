@@ -120,3 +120,40 @@ def test_provider_error_translation_is_safe():
     quota = translate_provider_error(status_error(openai.APIStatusError, 402))
     assert quota.code == "provider_insufficient_credits" and "sk-or" not in quota.message
     assert translate_provider_error(openai.APITimeoutError(request=req)).code == "provider_timeout"
+
+
+TAVILY_KEY = "tvly-dev-abcdefghijklmnop1234"
+
+
+async def test_tavily_key_is_per_user_encrypted_and_never_returned(client, container):
+    resp = await client.put("/api/v1/settings/tavily-key", json={"api_key": TAVILY_KEY}, headers=auth("user-a"))
+    assert resp.status_code == 200
+    assert resp.json()["tavily_key"] == {"configured": True, "hint": "…1234", "validated_at": resp.json()["tavily_key"]["validated_at"]}
+    assert TAVILY_KEY not in resp.text
+    async with container.db.session() as s:
+        rows = (await s.scalars(select(UserSettings))).all()
+        assert len(rows) == 1 and TAVILY_KEY not in rows[0].encrypted_tavily_key
+        assert container.secret_box.decrypt(rows[0].encrypted_tavily_key) == TAVILY_KEY
+    # Another user does not inherit it.
+    other = await client.get("/api/v1/settings", headers=auth("user-b"))
+    assert other.json()["tavily_key"]["configured"] is False
+    assert (await client.post("/api/v1/settings/tavily-key/test", headers=auth("user-a"))).json()["valid"] is True
+    deleted = await client.delete("/api/v1/settings/tavily-key", headers=auth("user-a"))
+    assert deleted.json()["tavily_key"]["configured"] is False
+    missing = await client.post("/api/v1/settings/tavily-key/test", headers=auth("user-a"))
+    assert missing.status_code == 409 and missing.json()["error"]["code"] == "tavily_key_missing"
+
+
+def test_web_research_needs_the_users_own_key():
+    from types import SimpleNamespace
+
+    import httpx
+
+    from app.config import Settings
+    from app.container import Container
+    from app.tools.tavily import TavilyClient
+
+    c = SimpleNamespace(settings=Settings(_env_file=None), tavily_http=httpx.AsyncClient(), _tavily_override=None)
+    assert Container.tavily_for(c, None) is None  # no server-wide fallback key
+    client = Container.tavily_for(c, TAVILY_KEY)
+    assert isinstance(client, TavilyClient) and client.configured

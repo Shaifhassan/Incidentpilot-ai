@@ -101,5 +101,8 @@ class FakeTavily:
     async def extract(self, urls: list[str]) -> dict[str, str]:
         return {}
 
+    async def validate(self) -> bool:
+        return True
+
     async def aclose(self) -> None:
         return None

@@ -79,6 +79,12 @@ class OpenRouterKeyStatus(BaseModel):
     validated_at: datetime | None = None
 
 
+class TavilyKeyStatus(BaseModel):
+    configured: bool
+    hint: str | None = Field(default=None, description="Last characters of the key, e.g. '…a1b2'")
+    validated_at: datetime | None = None
+
+
 class SettingsOut(BaseModel):
     default_model: str = Field(description="Effective default model used by all agents without overrides")
     default_model_is_user_set: bool
@@ -87,6 +93,9 @@ class SettingsOut(BaseModel):
     timeout_seconds: float
     preferences: dict[str, Any]
     openrouter_key: OpenRouterKeyStatus
+    tavily_key: TavilyKeyStatus = Field(
+        default_factory=lambda: TavilyKeyStatus(configured=False),
+        description="Optional user-supplied Tavily key; web research is skipped without it")
     updated_at: datetime | None = None
 
 
@@ -105,6 +114,16 @@ class OpenRouterKeyIn(BaseModel):
 
 
 class OpenRouterKeyTestIn(BaseModel):
+    api_key: str | None = Field(default=None, min_length=10, max_length=500,
+                                description="Optional key to test without storing; defaults to the stored key")
+
+
+class TavilyKeyIn(BaseModel):
+    api_key: str = Field(min_length=10, max_length=500, description="User's own Tavily API key")
+    validate_key: bool = Field(default=True, description="Validate against Tavily before storing")
+
+
+class TavilyKeyTestIn(BaseModel):
     api_key: str | None = Field(default=None, min_length=10, max_length=500,
                                 description="Optional key to test without storing; defaults to the stored key")
 

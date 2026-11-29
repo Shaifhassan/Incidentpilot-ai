@@ -73,3 +73,7 @@ creates a new table (reindex/seed required) instead of corrupting the existing o
 pydantic 2.14, SQLAlchemy 2.1, langchain-core/openai 1.8, langgraph 1.2, llama-index-core 0.14, lancedb 0.41,
 sentence-transformers 6.3, torch 2.15 CPU). APIs were verified by introspection against the installed versions.
 Torch resolves from the PyTorch CPU index on Linux/Windows.
+
+## D-Tavily-BYOK: web research uses each user's own Tavily key
+
+The server-wide `TAVILY_API_KEY` was removed. Users store an encrypted Tavily key (`PUT /api/v1/settings/tavily-key`, plus `DELETE` and `POST …/test`; migration 0002 adds `user_settings.encrypted_tavily_key`, `tavily_key_hint`, `tavily_key_validated_at`), exactly like the OpenRouter key. `Container.tavily_for(key)` builds a per-user `TavilyClient` over a shared HTTP client; with no key, web research is skipped and the report is built from the knowledge base and attachments. `GET /info` `web_research_available` now means *enabled on the server* (`WEB_RESEARCH_ENABLED`). Additive API change: `SettingsOut.tavily_key`.

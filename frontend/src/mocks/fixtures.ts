@@ -17,6 +17,7 @@ export const demoSettings: Schema<"SettingsOut"> = {
   timeout_seconds: 90,
   preferences: {},
   openrouter_key: { configured: true, hint: "…demo", validated_at: now() },
+  tavily_key: { configured: false, hint: null, validated_at: null },
   updated_at: now(),
 };
 export const demoModels: Schema<"ModelCatalogOut"> = {

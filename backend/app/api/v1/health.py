@@ -47,7 +47,7 @@ async def info(request: Request) -> InfoOut:
     return InfoOut(
         name=s.app_name, version=s.app_version, environment=s.app_env, agents=list(AgentName),
         embedding_model=c.embedder.name, rerank_model=c.reranker.name,
-        web_research_available=c.tavily is not None, max_upload_size_mb=s.max_upload_size_mb,
+        web_research_available=s.web_research_enabled, max_upload_size_mb=s.max_upload_size_mb,
         allowed_attachment_extensions=sorted(SUPPORTED_EXTENSIONS), max_research_retries=s.max_research_retries,
         default_model=s.effective_default_model,
         models_loaded={"embedding": c.embedder.loaded, "reranker": c.reranker.loaded},

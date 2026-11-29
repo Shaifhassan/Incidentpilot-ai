@@ -183,6 +183,19 @@ export const handlers = [
       };
       return HttpResponse.json(settings);
     }
+    if (path === "settings/tavily-key/test")
+      return HttpResponse.json({
+        valid: true,
+        message: "Synthetic key validation succeeded.",
+      });
+    if (path === "settings/tavily-key") {
+      settings.tavily_key = {
+        configured: method === "PUT",
+        hint: method === "PUT" ? "…demo" : null,
+        validated_at: method === "PUT" ? stamp() : null,
+      };
+      return HttpResponse.json(settings);
+    }
     if (path === "models") return HttpResponse.json(demoModels);
     if (path === "settings/agents") {
       if (method === "PUT")

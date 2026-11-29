@@ -121,7 +121,7 @@ async def llm_eval(settings: Settings, api_key: str, model: str | None) -> dict:
     pipeline, _ = build_pipeline(settings)
     client = OpenRouterClient(settings)
     manager = ModelManager(settings, client)
-    tavily = TavilyClient(settings)
+    tavily = TavilyClient(settings, os.environ.get("TAVILY_API_KEY"))  # optional, eval only
     rows = []
     for case in cases:
         folder = ROOT / "sample_incidents" / case["id"]

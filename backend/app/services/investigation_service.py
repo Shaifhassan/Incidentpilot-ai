@@ -149,6 +149,7 @@ class InvestigationService:
                 message = await session.get(Message, inv.input_message_id) if inv.input_message_id else None
                 settings_row = await user_settings(session, inv.user_id)
                 api_key = self.c.settings_service.decrypt_key(settings_row)
+                tavily_key = self.c.settings_service.decrypt_tavily_key(settings_row)
                 default_model = settings_row.default_model
                 model_config = dict(settings_row.model_config_data or {})
                 att_ids = [uuid.UUID(a) for a in (message.attachment_ids if message else [])]
@@ -184,12 +185,13 @@ class InvestigationService:
                            metadata={"attachment_id": str(att.id), **digest.summary_metadata(),
                                      "redactions": att.redaction_count})
 
-            web_enabled = bool(options.get("web_research", True)) and self.c.tavily is not None
+            web_client = self.c.tavily_for(tavily_key) if options.get("web_research", True) else None
+            web_enabled = web_client is not None
             ctx = GraphContext(
                 llm=self.c.llm_factory(api_key, default_model, model_config),
                 settings=self.settings,
                 retrieval=self.c.retrieval,
-                web=self.c.tavily if web_enabled else None,
+                web=web_client,
                 reranker=self.c.reranker,
                 user_id=user_id,
                 max_research_retries=int(options.get("max_research_retries", self.settings.max_research_retries)),

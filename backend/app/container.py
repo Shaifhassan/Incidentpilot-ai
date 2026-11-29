@@ -62,10 +62,9 @@ class Container:
         self.retrieval = RetrievalPipeline(settings, None, self.embedder, self.reranker)
         self.openrouter = openrouter or OpenRouterClient(settings)
         self.model_manager = ModelManager(settings, self.openrouter)
-        if tavily is ...:
-            client = TavilyClient(settings)
-            tavily = client if client.configured else None
-        self.tavily = tavily
+        # Web research is BYOK: a Tavily client is built per user key. An injected `tavily` (tests) is used as-is.
+        self.tavily_http = httpx.AsyncClient(timeout=httpx.Timeout(settings.tavily_timeout_seconds, connect=10))
+        self._tavily_override = None if tavily is ... else tavily
         self.webhook_http = webhook_http or httpx.AsyncClient(follow_redirects=False)
         self.dns_resolver = dns_resolver or default_resolver
         self.llm_factory: LLMFactory = llm_factory or self.model_manager.for_user
@@ -82,6 +81,14 @@ class Container:
         self.knowledge = KnowledgeService(self)
         self.webhooks = WebhookService(self)
 
+    def tavily_for(self, api_key: str | None) -> TavilyClient | Any | None:
+        """Tavily client for this user's key, or None when web research is unavailable for them."""
+        if self._tavily_override is not None:
+            return self._tavily_override
+        if not api_key or not self.settings.web_research_enabled:
+            return None
+        return TavilyClient(self.settings, api_key, http=self.tavily_http)
+
     async def startup(self) -> None:
         """Mark jobs interrupted by a previous restart (single-process job runner)."""
         try:
@@ -92,7 +99,7 @@ class Container:
 
     async def shutdown(self) -> None:
         await self.jobs.shutdown(timeout=10)
-        for client in (self.webhook_http, self.openrouter, self.tavily):
+        for client in (self.webhook_http, self.openrouter, self.tavily_http):
             close = getattr(client, "aclose", None)
             if close:
                 try:

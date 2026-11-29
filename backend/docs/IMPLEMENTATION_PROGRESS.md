@@ -4,6 +4,14 @@ _Last updated: 2026-11-28 · Version 0.1.0 · All six milestones delivered._
 
 Keep this file current after every change: completed tasks, verification evidence, pending work, next steps.
 
+## 2026-11-29 Slack incoming webhooks
+
+Added Slack test messages and approved report delivery. Migration `0003` defaults existing destinations
+to generic and adds encrypted Slack URL storage. Regenerated OpenAPI.
+Backend tests passed (102 passed, 1 PostgreSQL-only test skipped), as did Ruff.
+Verified migration `0003` against an isolated legacy SQLite webhook table and rendered PostgreSQL SQL.
+A live PostgreSQL migration and Slack workspace delivery remain unverified.
+
 ## Plan (spec §25) and status
 
 | Milestone | Scope | Status | Verification |

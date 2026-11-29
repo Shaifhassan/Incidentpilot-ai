@@ -561,7 +561,8 @@ export const handlers = [
           const w = {
             id: crypto.randomUUID(),
             name: b.name,
-            url: b.url,
+            url: b.kind === "slack" ? new URL(b.url).origin : b.url,
+            kind: b.kind ?? "generic",
             enabled: b.enabled ?? true,
             has_signing_secret: !!b.signing_secret,
             created_at: stamp(),
@@ -586,7 +587,10 @@ export const handlers = [
         const b = (await request.json()) as Schema<"WebhookPatch">;
         Object.assign(w, {
           name: b.name ?? w.name,
-          url: b.url ?? w.url,
+          url:
+            b.url && w.kind === "slack"
+              ? new URL(b.url).origin
+              : (b.url ?? w.url),
           enabled: b.enabled ?? w.enabled,
           has_signing_secret:
             b.signing_secret === undefined

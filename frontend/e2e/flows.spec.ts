@@ -70,12 +70,38 @@ test("complete incident, attachment, evidence and approved webhook workflow", as
     fullPage: true,
   });
 });
+test("create, edit and test a Slack webhook without displaying its URL", async ({
+  page,
+}) => {
+  const url = "https://hooks.slack.com/services/TTEST/BTEST/fake-token";
+  await page.goto("/app");
+  await page.getByRole("link", { name: "Settings", exact: true }).click();
+  await page.getByRole("link", { name: "Integrations", exact: true }).click();
+  await page.getByRole("button", { name: "Add webhook" }).click();
+  await page.getByLabel("Webhook type").selectOption("slack");
+  await page.getByLabel("Name", { exact: true }).fill("On-call Slack");
+  const credential = page.getByLabel("Slack incoming webhook URL");
+  await expect(credential).toHaveAttribute("type", "password");
+  await credential.fill(url);
+  await page.getByRole("button", { name: "Save webhook" }).click();
+  await expect(
+    page.getByRole("heading", { name: "On-call Slack" }),
+  ).toBeVisible();
+  await expect(page.getByText(url)).toHaveCount(0);
+  await page.getByRole("button", { name: "Edit", exact: true }).click();
+  await expect(credential).toHaveValue("");
+  await page.getByRole("button", { name: "Save webhook" }).click();
+  await page.getByRole("button", { name: "Test", exact: true }).click();
+  await expect(page.getByText("Delivery: success")).toBeVisible();
+});
 test("key setup, dynamic models, knowledge indexing and search", async ({
   page,
 }) => {
   await page.goto("/app/settings/api");
   await page.getByLabel("OpenRouter API key").fill("synthetic-test-key");
-  const openrouter = page.getByRole("region", { name: "OpenRouter connection" });
+  const openrouter = page.getByRole("region", {
+    name: "OpenRouter connection",
+  });
   await openrouter.getByRole("button", { name: "Validate and save" }).click();
   await expect(openrouter.getByText("Key validated and saved.")).toBeVisible();
   await expect(page.getByLabel("OpenRouter API key")).toHaveValue("");

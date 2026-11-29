@@ -7076,7 +7076,17 @@
             "type": "string",
             "minLength": 1,
             "format": "uri",
-            "title": "Url"
+            "title": "Url",
+            "description": "Destination URL. Slack incoming webhook URLs are write-only."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "generic",
+              "slack"
+            ],
+            "title": "Kind",
+            "default": "generic"
           },
           "enabled": {
             "type": "boolean",
@@ -7244,7 +7254,16 @@
           },
           "url": {
             "type": "string",
-            "title": "Url"
+            "title": "Url",
+            "description": "Destination URL for generic webhooks, host origin for Slack."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "generic",
+              "slack"
+            ],
+            "title": "Kind"
           },
           "enabled": {
             "type": "boolean",
@@ -7270,6 +7289,7 @@
           "id",
           "name",
           "url",
+          "kind",
           "enabled",
           "has_signing_secret",
           "created_at",
@@ -7335,7 +7355,8 @@
                 "type": "null"
               }
             ],
-            "title": "Url"
+            "title": "Url",
+            "description": "Replacement URL. Slack URLs are write-only."
           },
           "enabled": {
             "anyOf": [

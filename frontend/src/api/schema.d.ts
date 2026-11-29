@@ -1832,8 +1832,15 @@ export interface components {
             /**
              * Url
              * Format: uri
+             * @description Destination URL. Slack incoming webhook URLs are write-only.
              */
             url: string;
+            /**
+             * Kind
+             * @default generic
+             * @enum {string}
+             */
+            kind: "generic" | "slack";
             /**
              * Enabled
              * @default true
@@ -1901,8 +1908,16 @@ export interface components {
             id: string;
             /** Name */
             name: string;
-            /** Url */
+            /**
+             * Url
+             * @description Destination URL for generic webhooks, host origin for Slack.
+             */
             url: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "generic" | "slack";
             /** Enabled */
             enabled: boolean;
             /** Has Signing Secret */
@@ -1936,7 +1951,10 @@ export interface components {
         WebhookPatch: {
             /** Name */
             name?: string | null;
-            /** Url */
+            /**
+             * Url
+             * @description Replacement URL. Slack URLs are write-only.
+             */
             url?: string | null;
             /** Enabled */
             enabled?: boolean | null;

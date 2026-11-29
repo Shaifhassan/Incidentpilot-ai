@@ -115,3 +115,38 @@ async def test_send_investigation_report(client, webhook_recorder):
     await client.patch(f"/api/v1/webhooks/{hook['id']}", json={"enabled": False}, headers=auth())
     disabled = await client.post(f"/api/v1/investigations/{inv_id}/webhooks/{hook['id']}/send", headers=auth())
     assert disabled.status_code == 409 and disabled.json()["error"]["code"] == "webhook_disabled"
+
+
+async def test_slack_webhook_keeps_url_write_only_and_formats_deliveries(client, webhook_recorder):
+    url = "https://hooks.slack.com/services/TTEST/BTEST/fake-token"
+    body = {"name": "On-call", "kind": "slack", "url": url}
+    created = await client.post("/api/v1/webhooks", json=body, headers=auth())
+    assert created.status_code == 201
+    hook = created.json()
+    assert hook["kind"] == "slack" and hook["url"] == "https://hooks.slack.com"
+    assert not hook["has_signing_secret"]
+    path = f"/api/v1/webhooks/{hook['id']}"
+    invalid = await client.patch(path, json={"url": "https://hooks.example.com/hook"}, headers=auth())
+    assert invalid.status_code == 422
+    rotated = url.replace("fake-token", "replacement-token")
+    updated = await client.patch(path, json={"url": rotated}, headers=auth())
+    assert updated.status_code == 200 and "replacement-token" not in updated.text
+    listed = await client.get("/api/v1/webhooks", headers=auth())
+    assert listed.json()["items"][0]["url"] == hook["url"]
+
+    tested = await client.post(f"{path}/test", headers=auth())
+    assert tested.json()["status"] == "success"
+    req = webhook_recorder.requests[-1]
+    assert req.url.host == "93.184.216.34" and req.url.path.endswith("/replacement-token")
+    assert req.headers["host"] == req.extensions["sni_hostname"] == "hooks.slack.com"
+    assert "x-incidentpilot-signature" not in req.headers
+    assert json.loads(req.content)["text"] == "This is a test delivery from IncidentPilot AI."
+
+    _, resp = await start(client)
+    inv_id = resp.json()["investigation_id"]
+    await wait_for_status(client, inv_id)
+    sent = await client.post(f"/api/v1/investigations/{inv_id}/webhooks/{hook['id']}/send", headers=auth())
+    assert sent.json()["status"] == "success"
+    message = json.loads(webhook_recorder.requests[-1].content)
+    assert inv_id in message["text"] and "Severity:" in message["text"]
+    assert message["mrkdwn"] is False and message["unfurl_links"] is False

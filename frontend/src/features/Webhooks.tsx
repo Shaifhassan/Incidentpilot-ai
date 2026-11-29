@@ -18,10 +18,9 @@ import {
 } from "../components/ui";
 const webhookSchema = z.object({
   name: z.string().min(1).max(255),
-  url: z.url().refine((v) => /^https?:/.test(v), "Use an HTTP(S) URL"),
-  signing_secret: z
-    .string()
-    .refine((v) => !v || v.length >= 8, "Use at least 8 characters"),
+  kind: z.enum(["generic", "slack"]),
+  url: z.string().trim(),
+  signing_secret: z.string(),
   enabled: z.boolean(),
 });
 type Form = z.infer<typeof webhookSchema>;
@@ -35,7 +34,7 @@ export function Webhooks() {
   const [history, setHistory] = useState<string>();
   const [notice, setNotice] = useState("");
   const mutate = useMutation({
-    mutationFn: ({
+    mutationFn: async ({
       id,
       method,
       body,
@@ -45,15 +44,19 @@ export function Webhooks() {
       method: string;
       body?: unknown;
       suffix?: string;
-    }) =>
-      request<Schema<"WebhookSendOut"> | undefined>(
-        `/webhooks/${id}${suffix}`,
-        method,
-        body,
-      ),
-    onSuccess: (r) => {
-      setNotice(r ? "Delivery: " + r.status : "Saved");
+    }) => {
+      const path = `/webhooks/${id}${suffix}`;
+      if (suffix === "/test") {
+        const result = await request<Schema<"WebhookSendOut">>(path, method);
+        return `Delivery: ${result.status}`;
+      }
+      await request(path, method, body);
+      return "Saved";
+    },
+    onSuccess: (message) => {
+      setNotice(message);
       client.invalidateQueries({ queryKey: ["webhooks"] });
+      client.invalidateQueries({ queryKey: ["deliveries"] });
     },
   });
   return (
@@ -80,14 +83,19 @@ export function Webhooks() {
           <div className="row between">
             <div>
               <h3>{w.name}</h3>
-              <a href={safeUrl(w.url)} target="_blank" rel="noreferrer">
-                {w.url}
-              </a>
+              {w.kind === "slack" ? (
+                <span>Slack</span>
+              ) : (
+                <a href={safeUrl(w.url)} target="_blank" rel="noreferrer">
+                  {w.url}
+                </a>
+              )}
               <p>
-                {w.enabled ? "Enabled" : "Disabled"} ·{" "}
-                {w.has_signing_secret
-                  ? "Signed deliveries"
-                  : "No signing secret"}
+                {w.enabled ? "Enabled" : "Disabled"}
+                {w.kind !== "slack" &&
+                  (w.has_signing_secret
+                    ? " · Signed deliveries"
+                    : " · No signing secret")}
               </p>
             </div>
             <div className="row wrap">
@@ -152,14 +160,47 @@ function WebhookEditor({
   close: () => void;
 }) {
   const form = useForm<Form>({
-    resolver: zodResolver(webhookSchema),
+    resolver: zodResolver(
+      webhookSchema.superRefine((v, ctx) => {
+        if (v.kind === "slack" && value && !v.url) return;
+        const valid =
+          v.kind === "slack"
+            ? /^https:\/\/hooks\.slack(?:-gov)?\.com\/services\/(?:[\w-]+\/){2}[\w-]+$/.test(
+                v.url,
+              )
+            : /^https?:/.test(v.url) && z.url().safeParse(v.url).success;
+        if (!valid) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["url"],
+            message:
+              v.kind === "slack"
+                ? "Enter a Slack incoming webhook URL"
+                : "Use an HTTP(S) URL",
+          });
+        }
+        if (
+          v.kind === "generic" &&
+          v.signing_secret &&
+          v.signing_secret.length < 8
+        ) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["signing_secret"],
+            message: "Use at least 8 characters",
+          });
+        }
+      }),
+    ),
     defaultValues: {
       name: value?.name || "",
-      url: value?.url || "",
+      kind: value?.kind ?? "generic",
+      url: value?.kind === "slack" ? "" : value?.url || "",
       signing_secret: "",
       enabled: value?.enabled ?? true,
     },
   });
+  const slack = form.watch("kind") === "slack";
   const [removeSecret, setRemoveSecret] = useState(false);
   const save = useMutation({
     mutationFn: (v: Form) =>
@@ -167,8 +208,14 @@ function WebhookEditor({
         value ? `/webhooks/${value.id}` : "/webhooks",
         value ? "PATCH" : "POST",
         {
-          ...v,
-          signing_secret: v.signing_secret || (removeSecret ? "" : undefined),
+          name: v.name,
+          enabled: v.enabled,
+          kind: value ? undefined : v.kind,
+          url: v.url || undefined,
+          signing_secret:
+            v.kind === "slack"
+              ? undefined
+              : v.signing_secret || (removeSecret ? "" : undefined),
         },
       ),
     onSuccess: () => {
@@ -188,17 +235,39 @@ function WebhookEditor({
         <Field label="Name">
           <input {...form.register("name")} />
         </Field>
-        <Field label="Destination URL">
-          <input {...form.register("url")} placeholder="https://…" />
-        </Field>
-        <Field label="Signing secret (optional)">
+        {!value && (
+          <Field label="Webhook type">
+            <select {...form.register("kind")}>
+              <option value="generic">Generic webhook</option>
+              <option value="slack">Slack</option>
+            </select>
+          </Field>
+        )}
+        <Field label={slack ? "Slack incoming webhook URL" : "Destination URL"}>
           <input
-            type="password"
-            autoComplete="new-password"
-            {...form.register("signing_secret")}
+            type={slack ? "password" : "text"}
+            autoComplete={slack ? "new-password" : "off"}
+            {...form.register("url")}
+            placeholder={
+              slack && value
+                ? "Leave blank to keep the current URL"
+                : "https://…"
+            }
           />
         </Field>
-        {value?.has_signing_secret && (
+        {slack && !value && (
+          <p>Paste the incoming webhook URL for your Slack channel.</p>
+        )}
+        {!slack && (
+          <Field label="Signing secret (optional)">
+            <input
+              type="password"
+              autoComplete="new-password"
+              {...form.register("signing_secret")}
+            />
+          </Field>
+        )}
+        {!slack && value?.has_signing_secret && (
           <label>
             <input
               type="checkbox"
@@ -284,21 +353,25 @@ export function SendReport({ report }: { report: Schema<"IncidentReport"> }) {
         title="Approve report delivery"
         open={open}
         onOpenChange={setOpen}
-        description="The backend sends the report summary, causes, remediation and citations to the selected integration."
+        description="The backend sends report details to the selected integration. Slack receives the title, severity, summary and probable cause."
       >
         <h3>{report.title}</h3>
         <p>{report.summary}</p>
         <Field label="Integration">
           <select
             value={selected}
-            onChange={(e) => setSelected(e.target.value)}
+            onChange={(e) => {
+              setSelected(e.target.value);
+              setApproved(false);
+              send.reset();
+            }}
           >
             <option value="">Select enabled webhook</option>
             {q.data?.items
               .filter((w) => w.enabled)
               .map((w) => (
                 <option key={w.id} value={w.id}>
-                  {w.name} — {w.url}
+                  {w.name} — {w.kind === "slack" ? "Slack" : w.url}
                 </option>
               ))}
           </select>

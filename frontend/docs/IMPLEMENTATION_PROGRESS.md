@@ -1,5 +1,12 @@
 # Implementation progress
 
+## 2026-11-29 Slack incoming webhooks
+
+Integrations can create Slack destinations, rotate their credentials, send a test message and select
+Slack when approving report delivery. Regenerated TypeScript API types. Production build, typecheck,
+lint and 14 unit tests passed. A Playwright test verified creating, editing and testing a Slack
+destination against mock delivery. Live Slack delivery requires a workspace's incoming webhook URL.
+
 ## 2026-11-28 — implemented and verified frontend delivery
 
 The frontend feature implementation and runnable Docker deliverable are complete. Live deployment credentials/services remain an operator prerequisite; this is not a claim that Google/GitHub OAuth or paid providers were exercised.

@@ -77,3 +77,12 @@ Torch resolves from the PyTorch CPU index on Linux/Windows.
 ## D-Tavily-BYOK: web research uses each user's own Tavily key
 
 The server-wide `TAVILY_API_KEY` was removed. Users store an encrypted Tavily key (`PUT /api/v1/settings/tavily-key`, plus `DELETE` and `POST …/test`; migration 0002 adds `user_settings.encrypted_tavily_key`, `tavily_key_hint`, `tavily_key_validated_at`), exactly like the OpenRouter key. `Container.tavily_for(key)` builds a per-user `TavilyClient` over a shared HTTP client; with no key, web research is skipped and the report is built from the knowledge base and attachments. `GET /info` `web_research_available` now means *enabled on the server* (`WEB_RESEARCH_ENABLED`). Additive API change: `SettingsOut.tavily_key`.
+
+## Slack incoming webhooks
+
+Extends the original generic webhook scope with Slack and GovSlack incoming webhooks. The Slack destination
+kind uses the existing user-approved delivery flow, retry policy and delivery history. Migration `0003`
+defaults existing rows to generic and adds encrypted storage for Slack URLs. Use a persistent
+`APP_ENCRYPTION_KEY` to keep stored credentials usable across restarts.
+The webhook transport dials pinned IPs directly and opens a fresh TLS connection to authenticate
+the destination hostname on each request.

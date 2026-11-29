@@ -3,6 +3,8 @@
 Honest list of what is not done, not verified, or behaves as a fallback. Update when items are resolved.
 
 ## Not verified in this environment
+
+- Slack delivery to a live workspace requires an operator-provided incoming webhook URL.
 | Item | Status | How to verify |
 |---|---|---|
 | Real LLM end-to-end investigation | **Not run** – no OpenRouter key was available. LLM paths are covered with a scripted fake; the real OpenRouter error path (invalid key → `provider_auth_failed`) and live catalog were verified | `OPENROUTER_API_KEY=… uv run python scripts/run_evaluation.py --llm` and `scripts/smoke_test.py --openrouter-key …` |

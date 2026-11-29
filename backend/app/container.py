@@ -65,7 +65,10 @@ class Container:
         # Web research is BYOK: a Tavily client is built per user key. An injected `tavily` (tests) is used as-is.
         self.tavily_http = httpx.AsyncClient(timeout=httpx.Timeout(settings.tavily_timeout_seconds, connect=10))
         self._tavily_override = None if tavily is ... else tavily
-        self.webhook_http = webhook_http or httpx.AsyncClient(follow_redirects=False)
+        # Pinned requests use IP URLs. Avoid proxying or reusing TLS connections across hostnames.
+        self.webhook_http = webhook_http or httpx.AsyncClient(
+            follow_redirects=False, trust_env=False, limits=httpx.Limits(max_keepalive_connections=0),
+        )
         self.dns_resolver = dns_resolver or default_resolver
         self.llm_factory: LLMFactory = llm_factory or self.model_manager.for_user
         self.bus = EventBus()

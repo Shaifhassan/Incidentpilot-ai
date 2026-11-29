@@ -1,0 +1,61 @@
+# Railway edition of the gateway (the Docker Compose one stays in nginx.conf, untouched).
+# Rendered by startup.sh with envsubst; only the variables listed there are substituted, so
+# nginx's own $variables are left alone.
+#   /          -> saas  (marketing site)
+#   /console/  -> web   (React console SPA)
+#   /auth/     -> auth  (Better Auth)
+#   /api/      -> api   (FastAPI)
+# Railway terminates TLS in front of this service and sets X-Forwarded-Proto.
+map $http_x_forwarded_proto $forwarded_proto {
+  default $http_x_forwarded_proto;
+  ""      $scheme;
+}
+
+server {
+  listen ${PORT};
+  listen [::]:${PORT};
+  server_name _;
+  server_tokens off;
+  absolute_redirect off;
+  client_max_body_size 25m;  # backend upload limit is 20 MB
+
+  # Railway private networking DNS (resolved from /etc/resolv.conf by startup.sh).
+  resolver ${NGINX_RESOLVER} valid=10s ipv6=on;
+
+  proxy_http_version 1.1;
+  proxy_set_header Host $http_host;
+  proxy_set_header X-Forwarded-Host $http_host;
+  proxy_set_header X-Forwarded-Proto $forwarded_proto;
+  proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+  proxy_set_header X-Request-ID $request_id;
+
+  location = /healthz { access_log off; default_type text/plain; return 200 "ok\n"; }
+
+  location = /console { return 301 /console/$is_args$args; }
+  location /console/ {
+    set $web http://${WEB_HOST}:${WEB_PORT};
+    rewrite ^/console/(.*)$ /$1 break;
+    proxy_pass $web;
+  }
+
+  location /auth/ {
+    set $auth http://${AUTH_HOST}:${AUTH_PORT};
+    proxy_pass $auth;
+    proxy_buffering off;
+  }
+
+  location /api/ {
+    set $api http://${API_HOST}:${API_PORT};
+    proxy_pass $api;
+    # SSE (investigation streams) must not be buffered or cut off.
+    proxy_buffering off;
+    proxy_cache off;
+    proxy_read_timeout 1h;
+    proxy_send_timeout 1h;
+  }
+
+  location / {
+    set $saas http://${SAAS_HOST}:${SAAS_PORT};
+    proxy_pass $saas;
+  }
+}

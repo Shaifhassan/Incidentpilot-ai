@@ -44,7 +44,7 @@ export function KeySettings() {
       </p>
       <p>
         {q.data?.openrouter_key.configured
-          ? `Connected ${q.data.openrouter_key.hint || ""}`
+          ? `Connected · ${"•".repeat(12)}${(q.data.openrouter_key.hint || "").replace("…", "")}`
           : "No key configured"}
       </p>
       <a href="https://openrouter.ai/keys" target="_blank" rel="noreferrer">
@@ -56,7 +56,11 @@ export function KeySettings() {
           type={show ? "text" : "password"}
           value={key}
           onChange={(e) => setKey(e.target.value)}
-          placeholder="Paste your key"
+          placeholder={
+            q.data?.openrouter_key.configured
+              ? `${"•".repeat(12)}${(q.data.openrouter_key.hint || "").replace("…", "")} (saved — paste a new key to replace)`
+              : "Paste your key"
+          }
         />
       </Field>
       <div className="row wrap">

@@ -294,13 +294,16 @@ function AddDocuments({ close }: { close: () => void }) {
           }));
         }
       }
-      await client.invalidateQueries({ queryKey: ["documents"] });
-      await client.invalidateQueries({ queryKey: ["kb-stats"] });
+      // Refresh the list in the background; don't make the dialog wait for it.
+      void client.invalidateQueries({ queryKey: ["documents"] });
+      void client.invalidateQueries({ queryKey: ["kb-stats"] });
       if (failed)
         throw new Error(
           "Some uploads failed. Correct the files or retry. Successful files will not be uploaded again.",
         );
     },
+    // Close as soon as every file is uploaded; stay open on partial failure.
+    onSuccess: () => close(),
   });
   return (
     <Modal
@@ -393,6 +396,16 @@ function SearchPlayground() {
         rerank: true,
       }),
   });
+  // Several chunks of one document can match; group them so a single
+  // document isn't shown as multiple "copies".
+  const groups = [
+    ...(search.data?.hits ?? [])
+      .reduce((m, h) => {
+        m.set(h.document_id, [...(m.get(h.document_id) ?? []), h]);
+        return m;
+      }, new Map<string, Schema<"SearchHit">[]>())
+      .entries(),
+  ];
   return (
     <section className="playground">
       <h2>Retrieval playground</h2>
@@ -418,16 +431,28 @@ function SearchPlayground() {
       <ErrorBox error={search.error} />
       {search.isPending && <Loading />}
       {search.data?.hits.length === 0 && <Empty>No evidence found.</Empty>}
-      {search.data?.hits.map((h) => (
-        <article key={h.chunk_id}>
-          <h3>{h.title}</h3>
+      {groups.map(([documentId, hits]) => (
+        <article key={documentId}>
+          <h3>{hits[0].title}</h3>
           <p>
-            {h.scope} · {h.technology} · Relevance{" "}
-            {h.rerank_score ?? h.fused_score}
+            {hits[0].scope} · {hits[0].technology}
+            {hits.length > 1 && ` · ${hits.length} matching excerpts`}
           </p>
-          <blockquote>{h.text}</blockquote>
-          {safeUrl(h.source_url) && (
-            <a href={safeUrl(h.source_url)} target="_blank" rel="noreferrer">
+          {hits.map((h, i) => (
+            <div key={h.chunk_id}>
+              <p>
+                {hits.length > 1 && `Excerpt ${i + 1} · `}Relevance{" "}
+                {h.rerank_score ?? h.fused_score}
+              </p>
+              <blockquote>{h.text}</blockquote>
+            </div>
+          ))}
+          {safeUrl(hits[0].source_url) && (
+            <a
+              href={safeUrl(hits[0].source_url)}
+              target="_blank"
+              rel="noreferrer"
+            >
               Open source ↗
             </a>
           )}

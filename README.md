@@ -8,12 +8,12 @@ and recovery plan. Remediation commands are suggestions only and are never execu
 
 This is a monorepo with three independently deployable projects:
 
-| Folder | What | Status |
-|---|---|---|
-| [backend/](backend/) | Python 3.12 FastAPI REST + SSE API, packaged as a Docker image | Implemented (v0.1.0) |
-| [frontend/](frontend/) | TypeScript React + Vite SPA that consumes the backend API | Implemented |
-| [saas/](saas/) | Single-page TypeScript/Vite marketing site for IncidentPilot AI | Implemented |
-| [assets/](assets/) | Shared branding (logo) | |
+| Folder                 | What                                                            | Status               |
+| ---------------------- | --------------------------------------------------------------- | -------------------- |
+| [backend/](backend/)   | Python 3.12 FastAPI REST + SSE API, packaged as a Docker image  | Implemented (v0.1.0) |
+| [frontend/](frontend/) | TypeScript React + Vite SPA that consumes the backend API       | Implemented          |
+| [saas/](saas/)         | Single-page TypeScript/Vite marketing site for IncidentPilot AI | Implemented          |
+| [assets/](assets/)     | Shared branding (logo)                                          |                      |
 
 The frontend talks to the backend only through the REST/SSE contract in
 [backend/docs/openapi.json](backend/docs/openapi.json). Authentication is Better Auth (frontend) with the backend
@@ -36,15 +36,28 @@ docker compose up --build -d
 Set `SAAS_PORT` to change the marketing port.
 
 ## Working in each project
+
 Every command in the backend docs is run **from `backend/`**:
+
 ```bash
 cd backend
 uv sync && uv run pytest
 uv run uvicorn app.main:create_app --factory --reload --port 8000
 ```
+
 The frontend will be run from `frontend/` once it exists. Start with each project's own `AGENTS.md`:
 [backend/AGENTS.md](backend/AGENTS.md).
 
 ## Specifications
-* [backend/IncidentPilot_Backend_Prompt.md](backend/IncidentPilot_Backend_Prompt.md): backend source of truth
-* [frontend/IncidentPilot_Frontend_Prompt.md](frontend/IncidentPilot_Frontend_Prompt.md): frontend source of truth
+
+- [backend/IncidentPilot_Backend_Prompt.md](backend/IncidentPilot_Backend_Prompt.md): backend source of truth
+- [frontend/IncidentPilot_Frontend_Prompt.md](frontend/IncidentPilot_Frontend_Prompt.md): frontend source of truth
+
+docker compose up --build -d --wait
+
+Tailscale run one of these:
+
+```bash
+tailscale serve --bg 3000     # only your tailnet devices
+tailscale funnel --bg 3000    # public internet
+```

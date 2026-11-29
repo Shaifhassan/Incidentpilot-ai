@@ -66,7 +66,9 @@ class SettingsService:
             timeout_seconds=float(defaults.get("timeout_seconds", self.settings.openrouter_timeout_seconds)),
             preferences=row.preferences or {},
             openrouter_key=OpenRouterKeyStatus(
-                configured=bool(row.encrypted_openrouter_key),
+                # "configured" means usable: a stored key that can't be decrypted (e.g. the encryption key
+                # changed) must prompt the user to re-enter it instead of failing later in an investigation.
+                configured=self.decrypt_key(row) is not None,
                 hint=row.openrouter_key_hint if row.encrypted_openrouter_key else None,
                 validated_at=row.openrouter_key_validated_at,
             ),

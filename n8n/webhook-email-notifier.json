@@ -1,0 +1,87 @@
+{
+  "name": "Webhook → AI Agent → Gmail notification",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "notify",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "a1f0c1d2-0001-4000-8000-000000000001",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0],
+      "webhookId": "b7d1e2f3-0001-4000-8000-0000000000aa"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Write a notification email for this event.\n\nTitle: {{ $json.body.title }}\nSeverity: {{ $json.body.severity }}\nDetails: {{ $json.body.message }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You write short, clear notification emails for an engineering team. Use only the facts given. Keep the body under 120 words, start with a one-line summary, then 2-3 short lines of detail, and end with a suggested next step. Plain text, no markdown."
+        }
+      },
+      "id": "a1f0c1d2-0002-4000-8000-000000000002",
+      "name": "Compose Email Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [260, 0]
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-4o-mini",
+        "options": {}
+      },
+      "id": "a1f0c1d2-0003-4000-8000-000000000003",
+      "name": "OpenRouter Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [200, 220],
+      "credentials": {
+        "openRouterApi": { "id": "", "name": "OpenRouter account" }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"subject\": { \"type\": \"string\", \"description\": \"Email subject line, under 80 characters\" },\n    \"body\": { \"type\": \"string\", \"description\": \"Plain-text email body\" }\n  },\n  \"required\": [\"subject\", \"body\"]\n}"
+      },
+      "id": "a1f0c1d2-0004-4000-8000-000000000004",
+      "name": "Structured Output Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [380, 220]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "sendTo": "={{ $('Webhook').item.json.body.to }}",
+        "subject": "={{ $json.output.subject }}",
+        "emailType": "text",
+        "message": "={{ $json.output.body }}",
+        "options": {}
+      },
+      "id": "a1f0c1d2-0005-4000-8000-000000000005",
+      "name": "Send Gmail",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [620, 0],
+      "webhookId": "b7d1e2f3-0002-4000-8000-0000000000bb",
+      "credentials": {
+        "gmailOAuth2": { "id": "", "name": "Gmail account" }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook": { "main": [[{ "node": "Compose Email Agent", "type": "main", "index": 0 }]] },
+    "OpenRouter Chat Model": { "ai_languageModel": [[{ "node": "Compose Email Agent", "type": "ai_languageModel", "index": 0 }]] },
+    "Structured Output Parser": { "ai_outputParser": [[{ "node": "Compose Email Agent", "type": "ai_outputParser", "index": 0 }]] },
+    "Compose Email Agent": { "main": [[{ "node": "Send Gmail", "type": "main", "index": 0 }]] }
+  },
+  "pinData": {},
+  "settings": { "executionOrder": "v1" }
+}

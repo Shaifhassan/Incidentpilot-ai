@@ -48,10 +48,10 @@ services:
       LANCEDB_PATH: /data/lancedb
       ATTACHMENT_STORAGE_PATH: /data/attachments
       HF_HOME: /data/model-cache
-      # External Postgres, e.g. postgresql://user:pass@HOST:5432/incidentpilot
+      # External Postgres (Neon pooler: prepared statements must stay disabled, hence the true default below).
       DATABASE_URL: "${DATABASE_URL}"
       DATABASE_SSL_MODE: "${DATABASE_SSL_MODE:-require}"
-      DATABASE_DISABLE_PREPARED_STATEMENTS: "${DATABASE_DISABLE_PREPARED_STATEMENTS:-false}"
+      DATABASE_DISABLE_PREPARED_STATEMENTS: "${DATABASE_DISABLE_PREPARED_STATEMENTS:-true}"
       # Stable 32-byte urlsafe base64 key (encrypts users' OpenRouter/Tavily keys). Never rotate casually.
       APP_ENCRYPTION_KEY: "${APP_ENCRYPTION_KEY}"
     volumes:

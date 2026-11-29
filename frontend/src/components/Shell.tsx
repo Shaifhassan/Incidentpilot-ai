@@ -197,9 +197,17 @@ export function Shell() {
           </Link>
           <div className="profile">
             <span className="avatar">
-              {(me.data?.display_name || me.data?.email || "U")
-                .slice(0, 1)
-                .toUpperCase()}
+              {me.data?.avatar_url ? (
+                <img
+                  src={me.data.avatar_url}
+                  alt=""
+                  referrerPolicy="no-referrer"
+                />
+              ) : (
+                (me.data?.display_name || me.data?.email || "U")
+                  .slice(0, 1)
+                  .toUpperCase()
+              )}
             </span>
             <div>
               {me.data?.display_name || "Your workspace"}

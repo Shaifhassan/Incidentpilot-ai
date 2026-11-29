@@ -19,6 +19,9 @@ export function Chat() {
   const setDraft = useUI((s) => s.setDraft);
   const box = useRef<HTMLTextAreaElement>(null);
   const viewport = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLElement>(null);
+  const composer = useRef<HTMLFormElement>(null);
+  const conversationIdRef = useRef<string | undefined>(undefined);
   const near = useRef(true);
   const lock = useRef(false);
   const [bottom, setBottom] = useState(true);
@@ -47,12 +50,14 @@ export function Chat() {
     enabled: !!conversationId,
     refetchInterval: 10000,
   });
+  conversationIdRef.current = conversationId;
   const allMessages = messages.data?.pages.flatMap((p) => p.items) || [];
   useEffect(() => {
     const element = viewport.current;
     if (!element) return;
     const observer = new MutationObserver(() => {
-      if (near.current) element.scrollTop = element.scrollHeight;
+      if (near.current && conversationId)
+        element.scrollTop = element.scrollHeight;
     });
     observer.observe(element, {
       childList: true,
@@ -61,6 +66,20 @@ export function Chat() {
     });
     return () => observer.disconnect();
   }, [conversationId]);
+  // The composer floats over the conversation; reserve its height at the end of
+  // the scroll area so the last message can always be scrolled fully into view.
+  useEffect(() => {
+    const form = composer.current;
+    const section = root.current;
+    if (!form || !section) return;
+    const observer = new ResizeObserver(() => {
+      section.style.setProperty("--composer-h", form.offsetHeight + "px");
+      if (near.current && conversationIdRef.current && viewport.current)
+        viewport.current.scrollTop = viewport.current.scrollHeight;
+    });
+    observer.observe(form);
+    return () => observer.disconnect();
+  }, []);
   useEffect(() => {
     if (box.current) {
       box.current.style.height = "auto";
@@ -68,12 +87,12 @@ export function Chat() {
     }
   }, [draft.text]);
   useEffect(() => {
-    if (near.current)
+    if (near.current && conversationId)
       viewport.current?.scrollTo({
         top: viewport.current.scrollHeight,
         behavior: reduced ? "instant" : "smooth",
       });
-  }, [allMessages.length, jobs.data, reduced]);
+  }, [allMessages.length, jobs.data, reduced, conversationId]);
   const updateUpload = (
     draftKey: string,
     id: string,
@@ -183,7 +202,7 @@ export function Chat() {
     draft.uploads.some((u) => u.status === "failed");
   const rendered = new Set<string>();
   return (
-    <section className="chat">
+    <section className="chat" ref={root}>
       <div
         className="messages"
         ref={viewport}
@@ -320,6 +339,7 @@ export function Chat() {
         </p>
       )}
       <form
+        ref={composer}
         className="composer"
         onDragOver={(e) => e.preventDefault()}
         onDrop={(e) => {

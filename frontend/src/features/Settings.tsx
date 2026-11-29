@@ -58,7 +58,7 @@ function KeyPanel({
     onSuccess: () => client.invalidateQueries({ queryKey: ["settings"] }),
   });
   return (
-    <>
+    <section aria-label={title}>
       <h2>{title}</h2>
       <p>{intro}</p>
       <p>
@@ -110,7 +110,7 @@ function KeyPanel({
       </div>
       <p role="status">{notice}</p>
       <ErrorBox error={loadError || change.error} />
-    </>
+    </section>
   );
 }
 export function KeySettings() {

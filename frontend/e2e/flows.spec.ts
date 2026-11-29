@@ -75,8 +75,9 @@ test("key setup, dynamic models, knowledge indexing and search", async ({
 }) => {
   await page.goto("/app/settings/api");
   await page.getByLabel("OpenRouter API key").fill("synthetic-test-key");
-  await page.getByRole("button", { name: "Validate and save" }).click();
-  await expect(page.getByText("Key validated and saved.")).toBeVisible();
+  const openrouter = page.getByRole("region", { name: "OpenRouter connection" });
+  await openrouter.getByRole("button", { name: "Validate and save" }).click();
+  await expect(openrouter.getByText("Key validated and saved.")).toBeVisible();
   await expect(page.getByLabel("OpenRouter API key")).toHaveValue("");
   await page.getByRole("link", { name: "AI models", exact: true }).click();
   await page
@@ -99,8 +100,8 @@ test("key setup, dynamic models, knowledge indexing and search", async ({
   });
   await page.getByLabel("Title (optional)").fill("Database runbook");
   await page.getByRole("button", { name: "Upload documents" }).click();
-  await expect(page.getByText("runbook.md: Queued for indexing")).toBeVisible();
-  await page.getByLabel("Close dialog").click();
+  // The dialog closes by itself once every file is uploaded.
+  await expect(page.getByLabel("Close dialog")).toBeHidden();
   await expect(
     page.getByRole("button", { name: "Database runbook" }),
   ).toBeVisible();

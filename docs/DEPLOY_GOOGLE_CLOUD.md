@@ -32,13 +32,21 @@ openssl rand -base64 32                                                         
 python3 -c "import base64,os;print(base64.urlsafe_b64encode(os.urandom(32)).decode())"   # APP_ENCRYPTION_KEY
 ```
 
-| Variable | What to put |
-|---|---|
-| `PUBLIC_ORIGIN` | Leave the placeholder for now; set the real URL in step 5. |
-| `DATABASE_URL` | Your Postgres URL, including `?sslmode=require`. |
-| `DATABASE_DISABLE_PREPARED_STATEMENTS` | `true` for pooled hosts (Neon `-pooler`), else `false`. |
-| `BETTER_AUTH_SECRET`, `APP_ENCRYPTION_KEY` | Generated above. Keep them; reuse on every deploy. |
-| `GOOGLE_*`, `GITHUB_*` | OAuth credentials (optional, but needed to log in). |
+| Variable                                   | What to put                                                |
+| ------------------------------------------ | ---------------------------------------------------------- |
+| `PUBLIC_ORIGIN`                            | Leave the placeholder for now; set the real URL in step 5. |
+| `DATABASE_URL`                             | Your Postgres URL, including `?sslmode=require`.           |
+| `DATABASE_DISABLE_PREPARED_STATEMENTS`     | `true` for pooled hosts (Neon `-pooler`), else `false`.    |
+| `BETTER_AUTH_SECRET`, `APP_ENCRYPTION_KEY` | Generated above. Keep them; reuse on every deploy.         |
+| `GOOGLE_*`, `GITHUB_*`                     | OAuth credentials (optional, but needed to log in).        |
+
+```
+export DATABASE_URL='postgresql://neondb_owner:<PASSWORD>@ep-red-tooth-bdkp76mp-pooler.c-8.us-east-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require'
+export PUBLIC_ORIGIN=https://incidentpilot-loubm2e67q-as.a.run.app   # replace after the first deploy
+export BETTER_AUTH_SECRET=$(openssl rand -base64 32)
+export APP_ENCRYPTION_KEY=$(python3 -c "import base64,os;print(base64.urlsafe_b64encode(os.urandom(32)).decode())")
+gcloud run compose up google-compose.yaml --build
+```
 
 Keep a private backup of `.env` (e.g. a password manager). If `APP_ENCRYPTION_KEY` changes, users must
 re-enter their OpenRouter/Tavily keys; if `BETTER_AUTH_SECRET` changes, everyone is signed out.

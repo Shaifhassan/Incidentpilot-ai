@@ -70,8 +70,9 @@ services:
       BETTER_AUTH_URL: "${PUBLIC_ORIGIN}"
       AUTH_BASE_PATH: /auth
       BETTER_AUTH_SECRET: "${BETTER_AUTH_SECRET}"
-      # Same database as the API; add ?sslmode=require when the provider needs TLS.
-      AUTH_DATABASE_URL: "${DATABASE_URL}"
+      # Same database as the API but use the DIRECT (non-pooled) URL when you have one: the auth service sets
+      # the Postgres `search_path` as a startup option, which connection poolers (Neon "-pooler") reject.
+      AUTH_DATABASE_URL: "${AUTH_DATABASE_URL:-${DATABASE_URL}}"
       GOOGLE_CLIENT_ID: "${GOOGLE_CLIENT_ID:-}"
       GOOGLE_CLIENT_SECRET: "${GOOGLE_CLIENT_SECRET:-}"
       GITHUB_CLIENT_ID: "${GITHUB_CLIENT_ID:-}"

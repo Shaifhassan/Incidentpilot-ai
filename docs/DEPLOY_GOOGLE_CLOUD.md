@@ -36,6 +36,7 @@ python3 -c "import base64,os;print(base64.urlsafe_b64encode(os.urandom(32)).deco
 | ------------------------------------------ | ---------------------------------------------------------- |
 | `PUBLIC_ORIGIN`                            | Leave the placeholder for now; set the real URL in step 5. |
 | `DATABASE_URL`                             | Your Postgres URL, including `?sslmode=require`.           |
+| `AUTH_DATABASE_URL` | Same database, **direct** URL (Neon: remove `-pooler` from the host). Poolers break the auth service. |
 | `DATABASE_DISABLE_PREPARED_STATEMENTS`     | `true` for pooled hosts (Neon `-pooler`), else `false`.    |
 | `BETTER_AUTH_SECRET`, `APP_ENCRYPTION_KEY` | Generated above. Keep them; reuse on every deploy.         |
 | `GOOGLE_*`, `GITHUB_*`                     | OAuth credentials (optional, but needed to log in).        |

@@ -2161,6 +2161,11 @@ footer.closing > .wrap {
 
 /* ---------------------------------------------------------------- product demo video */
 
+.ip-demo__head,
+.ip-demo__note {
+  flex: none;
+}
+
 .ip-demo__head {
   max-width: 44rem;
   margin-inline: auto;
@@ -2168,7 +2173,8 @@ footer.closing > .wrap {
 }
 
 .ip-demo__frame {
-  width: min(100%, 80rem);
+  flex: none;
+  width: min(100%, 40rem);
   margin: clamp(1.5rem, 4vw, 2.5rem) auto 0;
   overflow: hidden;
   border: 1px solid color-mix(in oklab, var(--ground-ink) 14%, transparent);
@@ -2230,7 +2236,7 @@ footer.closing > .wrap {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 0.8;
+  opacity: 1;
   transition:
     opacity 0.25s ease,
     transform 0.4s ease;
@@ -2270,9 +2276,9 @@ footer.closing > .wrap {
   letter-spacing: 0.02em;
 }
 
+
 .ip-demo__play:hover img,
 .ip-demo__play:focus-visible img {
-  opacity: 1;
   transform: scale(1.02);
 }
 
